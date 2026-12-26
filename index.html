@@ -3,1540 +3,1697 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Escritorio Personal · JSáez</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fuente Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Google Identity Services & Google API (opcional para conectar Google Calendar) -->
+  <title>Escritorio - J. Sáez</title>
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23b9d7ea'/%3E%3Cstop offset='54%25' stop-color='%23c8dfee'/%3E%3Cstop offset='55%25' stop-color='%235280a9'/%3E%3Cstop offset='100%25' stop-color='%233d6a94'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='12' fill='url(%23g)'/%3E%3Ctext x='32' y='30' text-anchor='middle' font-family='Georgia, serif' font-size='19' font-weight='bold' fill='%23000000'%3EH%26amp%3BT%3C/text%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Arial, sans-serif' font-size='10.5' fill='%23111111'%3EJ. S%C3%A1ez%3C/text%3E%3C/svg%3E" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://apis.google.com/js/api.js" async defer></script>
-
   <style>
     :root {
-      --glass-bg: rgba(235, 248, 250, 0.88);
-      --glass-bg-strong: rgba(214, 229, 232, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.65);
-      --accent-pink: #b8326a;
-      --accent-pink-hover: #972655;
-      --text-main: #1f2937;
-      --text-muted: #64748b;
+      --panel-bg: rgba(235, 246, 250, 0.86);
+      --panel-bg-strong: rgba(226, 241, 246, 0.92);
+      --panel-border: rgba(255, 255, 255, 0.65);
+      --text: #1c2833;
+      --muted: #5f717e;
+      --accent: #d84374;
+      --accent-dark: #b6325d;
+      --shadow: 0 8px 24px rgba(14, 34, 48, 0.18);
+      --radius: 6px;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    html, body {
       margin: 0;
+      padding: 0;
       min-height: 100vh;
-      color: var(--text-main);
-      background-color: #2f4f4f;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    body {
+      background-image: linear-gradient(rgba(10, 26, 36, 0.08), rgba(10, 26, 36, 0.18)),
+        url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      overflow-x: hidden;
-    }
-
-    /* Capa sutil sobre el fondo para mejorar legibilidad sin perder el paisaje */
-    .bg-overlay {
-      min-height: 100vh;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 0%, rgba(15, 23, 42, 0.16) 100%);
       padding: 10px;
     }
 
-    /* Efecto cristal esmerilado fiel a la captura */
-    .glass-card {
-      background: var(--glass-bg);
+    .desktop {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-height: calc(100vh - 20px);
+      flex-wrap: wrap;
+    }
+
+    .col-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .col-mid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .widget-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .panel {
+      position: relative;
+      background: var(--panel-bg);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--glass-border);
-      border-radius: 6px;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.14);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 140px;
+      min-height: 90px;
     }
 
-    .glass-panel-side {
-      background: var(--glass-bg-strong);
+    .panel-body {
+      flex: 1;
+      overflow: auto;
+      padding: 10px 12px;
+      min-height: 0;
     }
 
-    /* Etiquetas rosas de eventos en el calendario mensual */
-    .cal-event-pill {
-      background-color: var(--accent-pink);
-      color: #ffffff;
-      font-size: 9px;
+    /* Resize handles */
+    .resize-r, .resize-b, .resize-br {
+      position: absolute;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.15s, background-color 0.15s;
+    }
+    .panel:hover > .resize-r,
+    .panel:hover > .resize-b,
+    .panel:hover > .resize-br {
+      opacity: 1;
+    }
+    .resize-r {
+      top: 0; right: 0; bottom: 12px; width: 6px;
+      cursor: ew-resize;
+    }
+    .resize-b {
+      left: 0; right: 12px; bottom: 0; height: 6px;
+      cursor: ns-resize;
+    }
+    .resize-br {
+      right: 0; bottom: 0; width: 14px; height: 14px;
+      cursor: nwse-resize;
+      background: linear-gradient(135deg, transparent 45%, rgba(45, 75, 95, 0.35) 46%, rgba(45, 75, 95, 0.35) 60%, transparent 61%, transparent 72%, rgba(45, 75, 95, 0.55) 73%, rgba(45, 75, 95, 0.55) 88%, transparent 89%);
+    }
+    .resize-r:hover, .resize-b:hover {
+      background: rgba(56, 130, 175, 0.35);
+    }
+
+    /* Calendar Panel */
+    #widget-calendar {
+      width: 440px;
+      height: 360px;
+    }
+    .cal-layout {
+      display: flex;
+      height: 100%;
+    }
+    .cal-main {
+      flex: 1.55;
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: auto;
+    }
+    .cal-side {
+      flex: 0.95;
+      background: rgba(208, 223, 232, 0.72);
+      border-left: 1px solid rgba(255,255,255,0.55);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      min-width: 115px;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #2f3e4c;
+      margin-bottom: 6px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      flex: 1;
+      align-content: start;
+    }
+    .cal-day {
+      min-height: 44px;
+      padding: 2px 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.12s;
+    }
+    .cal-day:hover {
+      background: rgba(255, 255, 255, 0.65);
+    }
+    .cal-day.selected {
+      background: rgba(255, 255, 255, 0.85);
+      outline: 1.5px solid #4c86a8;
+    }
+    .cal-day.today .cal-num {
+      background: #1f3342;
+      color: #fff;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-day.other-month {
+      opacity: 0.35;
+    }
+    .cal-num {
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .cal-pill {
+      width: 100%;
+      font-size: 8.5px;
       line-height: 1.15;
-      padding: 1px 3px;
+      padding: 1px 2px;
+      margin-bottom: 1px;
       border-radius: 2px;
+      background: var(--accent);
+      color: #fff;
+      text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      display: block;
-      margin-top: 1px;
-      font-weight: 500;
     }
-
-    /* Scrollbars discretos */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.35);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(100, 116, 139, 0.55);
-    }
-
-    /* Tabla del horario JSáez */
-    .schedule-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
+    .cal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid rgba(0,0,0,0.06);
       font-size: 11px;
-      background: rgba(255, 255, 255, 0.85);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-    .schedule-table th,
-    .schedule-table td {
-      border: 1px solid #4b5563;
-      text-align: center;
-      padding: 4px 2px;
-      vertical-align: middle;
-      line-height: 1.15;
-    }
-    .schedule-table th {
-      background-color: #c7c9cc;
       font-weight: 700;
-      color: #111827;
-      font-size: 11px;
+      letter-spacing: 0.04em;
     }
-    .schedule-cell-time {
-      background-color: #d6d8db;
-      font-weight: 700;
-      color: #111827;
-      font-size: 10.5px;
-    }
-    .schedule-cell-editable {
-      cursor: pointer;
-      transition: filter 0.15s ease, transform 0.1s ease;
-    }
-    .schedule-cell-editable:hover {
-      filter: brightness(0.93);
-    }
-
-    /* Drag and drop visual feedback */
-    .task-item.dragging {
-      opacity: 0.45;
-      border: 1px dashed #475569;
-    }
-
-    /* Cuadrícula principal fiel a las proporciones de la captura */
-    .dashboard-grid {
-      display: grid;
+    .cal-nav {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      grid-template-columns: 1fr;
     }
-
-    @media (min-width: 768px) {
-      .dashboard-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (min-width: 1200px) {
-      .dashboard-grid {
-        grid-template-columns: minmax(340px, 2.05fr) minmax(150px, 0.82fr) minmax(185px, 1.05fr) minmax(185px, 1.05fr) minmax(185px, 1.05fr) minmax(145px, 0.82fr);
-        align-items: start;
-      }
-    }
-
-    /* Checkbox estilo limpio cuadrado */
-    .task-checkbox {
-      width: 14px;
-      height: 14px;
-      accent-color: #475569;
+    .icon-btn {
+      border: none;
+      background: transparent;
       cursor: pointer;
-      flex-shrink: 0;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .icon-btn:hover {
+      background: rgba(0,0,0,0.08);
+    }
+    .cal-side-date {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+    .cal-side-event {
+      background: rgba(255,255,255,0.65);
+      border-left: 3px solid var(--accent);
+      padding: 6px 8px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .cal-side-event small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
       margin-top: 2px;
     }
 
-    /* Animación suave para modales y toasts */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* Schedule Table */
+    #widget-schedule {
+      width: 440px;
+      height: 295px;
+      background: rgba(220, 224, 227, 0.9);
     }
-    .animate-fade-in {
-      animation: fadeIn 0.18s ease-out;
+    .sched-table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+    .sched-table th, .sched-table td {
+      border: 1px solid rgba(90, 96, 102, 0.55);
+      text-align: center;
+      padding: 3px 2px;
+      vertical-align: middle;
+    }
+    .sched-table th {
+      background: #cfcfd1;
+      font-weight: 700;
+      color: #1f2428;
+    }
+    .sched-time {
+      background: #cfcfd1;
+      font-weight: 700;
+      width: 52px;
+    }
+    .sched-cell {
+      cursor: pointer;
+      font-weight: 700;
+      transition: filter 0.12s;
+    }
+    .sched-cell:hover {
+      filter: brightness(0.94);
+    }
+    .c-di { background: #d5df70; color: #1b2205; }
+    .c-si { background: #b1bda3; color: #161d12; }
+    .c-ffe { background: #a8adbf; color: #181c28; }
+    .c-asor { background: #9da0aa; color: #17191d; }
+    .c-pim { background: #cab683; color: #241c09; }
+    .c-ac { background: #cfcfd1; color: #222; }
+    .c-recreo { background: #c9cbce; color: #555; font-style: italic; font-weight: 500; }
+    .c-empty { background: #c5c6c9; }
+    .c-white { background: #e8e9eb; color: #1a1a1a; }
+
+    /* Clock Widget */
+    #widget-clock {
+      width: 170px;
+      height: 92px;
+      text-align: center;
+    }
+    .clock-time {
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .clock-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      text-transform: capitalize;
+    }
+    .clock-city {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Agenda Widget */
+    #widget-agenda {
+      width: 170px;
+      height: 360px;
+    }
+    .agenda-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .agenda-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .agenda-badge {
+      width: 28px;
+      height: 28px;
+      border: 2px solid #1e2932;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 700;
+      background: #fff;
+      line-height: 1;
+    }
+    .agenda-add {
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: #1c2833;
+      color: #fff;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .agenda-item {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      font-size: 11.5px;
+    }
+    .agenda-item-time {
+      font-size: 9.5px;
+      color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Task / Note / Link Widgets */
+    .task-panel {
+      width: 215px;
+      height: 380px;
+    }
+    .note-panel {
+      width: 185px;
+      height: 380px;
+    }
+    .widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px 6px;
+      font-size: 15px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+    .widget-title {
+      cursor: text;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .widget-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .task-input-row {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(0,0,0,0.12);
+      padding-bottom: 4px;
+    }
+    .task-input-row input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 12px;
+      color: var(--text);
+      min-width: 0;
+    }
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 5px 2px;
+      font-size: 12px;
+      border-radius: 3px;
+      cursor: grab;
+    }
+    .task-item:hover {
+      background: rgba(255,255,255,0.45);
+    }
+    .task-item input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: #3f6a82;
+      cursor: pointer;
+    }
+    .task-text {
+      flex: 1;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .task-del {
+      border: none;
+      background: transparent;
+      color: #8a99a4;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 0 3px;
+      opacity: 0;
+    }
+    .task-item:hover .task-del {
+      opacity: 1;
+    }
+    .task-del:hover {
+      color: var(--accent);
+    }
+    .done-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin: 10px 0 4px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(0,0,0,0.08);
+    }
+    .note-area {
+      width: 100%;
+      height: 100%;
+      min-height: 120px;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 6px;
+      margin-bottom: 4px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.55);
+      font-size: 12px;
+    }
+    .link-item a {
+      color: #1f5478;
+      text-decoration: none;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .link-item a:hover {
+      text-decoration: underline;
+    }
+
+    /* Floating Settings Button */
+    .fab-settings {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.7);
+      background: rgba(235, 246, 250, 0.9);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+    }
+    .fab-settings:hover {
+      transform: scale(1.06);
+    }
+
+    /* Context Menu */
+    .ctx-menu {
+      position: fixed;
+      z-index: 1000;
+      min-width: 215px;
+      background: rgba(235, 246, 250, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.85);
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(10, 28, 40, 0.28);
+      padding: 6px;
+      display: none;
+    }
+    .ctx-menu.open {
+      display: block;
+    }
+    .ctx-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctx-item:hover {
+      background: rgba(76, 134, 168, 0.16);
+    }
+    .ctx-item.danger:hover {
+      background: rgba(216, 67, 116, 0.14);
+      color: var(--accent-dark);
+    }
+    .ctx-sep {
+      height: 1px;
+      background: rgba(0,0,0,0.08);
+      margin: 4px 6px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 28, 38, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: #f1f8fb;
+      border: 1px solid #fff;
+      border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+      padding: 18px 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+    .form-group {
+      margin-bottom: 10px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #c3d5de;
+      border-radius: 5px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
+    .btn {
+      border: none;
+      border-radius: 5px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #2c6487;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #235270;
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-soft {
+      background: #dcebf2;
+      color: var(--text);
+    }
+    .btn-danger {
+      background: #fbe3ea;
+      color: var(--accent-dark);
+    }
+    .status-text {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .section-divider {
+      border: none;
+      border-top: 1px solid #d5e4eb;
+      margin: 14px 0;
     }
   </style>
 </head>
 <body>
-  <div class="bg-overlay">
-    <!-- Botón flotante discreto de Configuración / Google Calendar -->
-    <div class="fixed bottom-3 right-3 z-40 flex items-center gap-2">
-      <div id="sync-status-pill" class="hidden glass-card px-2.5 py-1 text-[11px] font-medium text-slate-700 flex items-center gap-1.5 shadow">
-        <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span id="sync-status-text">Google Calendar conectado</span>
+
+  <div class="desktop" id="desktop">
+    <!-- Left Column: Calendar + Schedule -->
+    <div class="col-left">
+      <div class="panel" id="widget-calendar" data-widget-id="calendar">
+        <div class="cal-layout">
+          <div class="cal-main">
+            <div class="cal-weekdays">
+              <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-footer">
+              <div class="cal-nav">
+                <button class="icon-btn" id="calPrev" title="Mes anterior">&lt;</button>
+                <span id="calMonthLabel">DICIEMBRE</span>
+                <span id="calWeekLabel" style="color:var(--muted);font-weight:500;">SEMANA #52</span>
+                <button class="icon-btn" id="calNext" title="Mes siguiente">&gt;</button>
+              </div>
+              <button class="icon-btn" id="calAddBtn" title="Nuevo evento">+</button>
+            </div>
+          </div>
+          <div class="cal-side">
+            <div class="cal-side-date" id="calSideDate">26. 12. 2026</div>
+            <div id="calSideEvents"></div>
+          </div>
+        </div>
+        <div class="resize-r"></div><div class="resize-b"></div><div class="resize-br"></div>
       </div>
-      <button
-        id="btn-open-settings"
-        title="Configuración y Google Calendar"
-        class="glass-card p-2.5 rounded-full hover:bg-white/95 transition text-slate-700 shadow-lg flex items-center justify-center"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-      </button>
+
+      <div class="panel" id="widget-schedule" data-widget-id="schedule">
+        <div class="panel-body" style="padding:0;">
+          <table class="sched-table" id="schedTable"></table>
+        </div>
+        <div class="resize-r"></div><div class="resize-b"></div><div class="resize-br"></div>
+      </div>
     </div>
 
-    <!-- Contenedor principal del Dashboard -->
-    <main class="dashboard-grid max-w-[1920px] mx-auto">
-
-      <!-- =====================================
-           COLUMNA 1: Calendario + Horario JSáez
-      ====================================== -->
-      <section class="flex flex-col gap-2 min-w-0">
-        <!-- Widget Calendario Mensual -->
-        <div class="glass-card overflow-hidden flex flex-col sm:flex-row min-h-[345px]">
-          <!-- Cuadrícula del mes -->
-          <div class="flex-1 flex flex-col justify-between p-2.5 min-w-0">
-            <div>
-              <!-- Días de la semana -->
-              <div class="grid grid-cols-7 text-center text-[11px] font-medium text-slate-700 mb-1.5">
-                <div>Sun</div>
-                <div>Mon</div>
-                <div>Tue</div>
-                <div>Wed</div>
-                <div>Thu</div>
-                <div>Fri</div>
-                <div>Sat</div>
-              </div>
-              <!-- Celdas de días -->
-              <div id="calendar-days-grid" class="grid grid-cols-7 gap-y-1 gap-x-0.5 text-[11px]"></div>
-            </div>
-
-            <!-- Barra inferior del calendario -->
-            <div class="flex items-center justify-between pt-3 mt-2 border-t border-slate-300/60">
-              <div class="flex-1 flex items-center justify-center gap-3 text-[12px] tracking-wide font-medium text-slate-800">
-                <button id="cal-prev-month" class="p-1 rounded hover:bg-slate-200/70 transition" title="Mes anterior">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <span id="cal-month-label" class="uppercase">DECEMBER</span>
-                <span id="cal-week-label" class="text-[11px] text-slate-600 uppercase">WEEK #52</span>
-                <button id="cal-next-month" class="p-1 rounded hover:bg-slate-200/70 transition" title="Mes siguiente">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                </button>
-              </div>
-              <button id="cal-add-event-btn" class="p-1 rounded hover:bg-slate-200/80 text-slate-800 transition" title="Añadir evento">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Panel lateral derecho: fecha seleccionada y sus eventos -->
-          <aside class="glass-panel-side sm:w-[165px] lg:w-[175px] p-3 flex flex-col border-t sm:border-t-0 sm:border-l border-slate-300/60">
-            <div class="flex items-center justify-between gap-1 mb-2">
-              <div id="selected-date-display" class="text-[19px] font-normal tracking-tight text-slate-800 whitespace-nowrap">26. 12. 2026</div>
-            </div>
-            <div id="selected-date-events" class="flex-1 overflow-y-auto space-y-1.5 text-[12px] text-slate-700 pr-0.5">
-              <!-- Se rellena dinámicamente -->
-            </div>
-          </aside>
+    <!-- Middle Column: Clock + Agenda -->
+    <div class="col-mid">
+      <div class="panel" id="widget-clock" data-widget-id="clock">
+        <div class="panel-body">
+          <div class="clock-time" id="clockTime">--:--</div>
+          <div class="clock-date" id="clockDate">--</div>
+          <div class="clock-city">Madrid</div>
         </div>
+        <div class="resize-r"></div><div class="resize-b"></div><div class="resize-br"></div>
+      </div>
 
-        <!-- Widget Horario Semanal JSáez -->
-        <div class="glass-card p-1.5 overflow-x-auto">
-          <table class="schedule-table" id="schedule-table">
-            <thead>
-              <tr>
-                <th class="w-[54px] italic text-[11px]">JSáez</th>
-                <th>L</th>
-                <th>M</th>
-                <th>X</th>
-                <th>J</th>
-                <th>V</th>
-              </tr>
-            </thead>
-            <tbody id="schedule-tbody">
-              <!-- Generado por JS -->
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- =====================================
-           COLUMNA 2: Reloj + Agenda
-      ====================================== -->
-      <section class="flex flex-col gap-2 min-w-0">
-        <!-- Widget Reloj -->
-        <div class="glass-card px-3 py-3 text-center">
-          <div id="clock-time" class="text-[30px] font-normal leading-none tracking-tight text-slate-900">21:20</div>
-          <div id="clock-date" class="text-[10.5px] text-slate-600 mt-1">Saturday, Dec 26</div>
-          <div id="clock-location" class="text-[11px] font-medium mt-0.5" style="color: #b8326a;">Madrid</div>
-        </div>
-
-        <!-- Widget Agenda -->
-        <div class="glass-card p-3 flex flex-col min-h-[420px] max-h-[600px]">
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2 min-w-0">
-              <!-- Icono calendario "Today" -->
-              <div class="w-9 h-9 border-2 border-slate-900 rounded bg-white flex flex-col items-center justify-start overflow-hidden flex-shrink-0">
-                <div class="w-full h-2.5 bg-slate-900 flex justify-around items-center px-1">
-                  <span class="w-1 h-1 rounded-full bg-white"></span>
-                  <span class="w-1 h-1 rounded-full bg-white"></span>
-                </div>
-                <span class="text-[8.5px] font-bold leading-none mt-1.5 text-slate-900">Today</span>
-              </div>
-              <div class="min-w-0">
-                <div class="text-[15px] font-medium leading-tight text-slate-900">Agenda</div>
-                <div id="agenda-today-label" class="text-[10.5px] text-slate-600 truncate">Sat, 26 Dec</div>
+      <div class="panel" id="widget-agenda" data-widget-id="agenda">
+        <div class="panel-body">
+          <div class="agenda-head">
+            <div class="agenda-title-wrap">
+              <div class="agenda-badge"><span>Hoy</span><span id="agendaBadgeDay">26</span></div>
+              <div>
+                <div style="font-size:14px;font-weight:600;">Agenda</div>
+                <div id="agendaDateSub" style="font-size:10.5px;color:var(--muted);">Sáb, 26 dic</div>
               </div>
             </div>
-            <button id="agenda-add-btn" class="w-5 h-5 bg-slate-900 hover:bg-slate-700 text-white rounded flex items-center justify-center flex-shrink-0 transition" title="Nuevo evento">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            </button>
+            <button class="agenda-add" id="agendaAddBtn" title="Añadir evento">+</button>
           </div>
+          <div id="agendaList"></div>
+        </div>
+        <div class="resize-r"></div><div class="resize-b"></div><div class="resize-br"></div>
+      </div>
+    </div>
 
-          <!-- Lista de eventos de hoy -->
-          <div id="agenda-today-list" class="text-center text-[11px] text-slate-400 py-5">
-            No hay eventos hoy
-          </div>
-
-          <!-- Próximos eventos -->
-          <div id="agenda-upcoming-list" class="mt-auto pt-3 border-t border-slate-300/60 space-y-2.5 overflow-y-auto max-h-[260px]">
-            <!-- Generado dinámicamente -->
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================
-           COLUMNA 3: Clases
-      ====================================== -->
-      <section class="glass-card p-3 flex flex-col min-h-[420px]" data-list-container="clases">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-[18px] font-normal text-slate-900">Clases</h2>
-          <button class="text-slate-600 hover:text-slate-900 p-1 rounded hover:bg-slate-200/60" onclick="openListMenu('clases')" title="Opciones de lista">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
-          </button>
-        </div>
-        <form class="flex items-center gap-1.5 border-b border-slate-300/80 pb-1.5 mb-2.5" onsubmit="handleAddTask(event, 'clases')">
-          <input type="text" placeholder="New item" class="flex-1 bg-transparent text-[13px] placeholder-slate-400 focus:outline-none min-w-0" />
-          <button type="submit" class="text-slate-800 hover:text-black p-1" title="Guardar tarea">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17 3H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2zm-5 13a2 2 0 110-4 2 2 0 010 4zm3-8H5V5h10v3z"/></svg>
-          </button>
-        </form>
-        <div id="list-pending-clases" class="space-y-2 drop-zone" data-list-id="clases"></div>
-        <div class="mt-4 pt-2 border-t border-slate-300/40">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[12.5px] font-medium text-slate-800">Done</span>
-            <button onclick="clearDoneTasks('clases')" class="text-slate-700 hover:text-red-600 p-0.5 rounded" title="Limpiar completadas">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </div>
-          <div id="list-done-clases" class="space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- =====================================
-           COLUMNA 4: FFE
-      ====================================== -->
-      <section class="glass-card p-3 flex flex-col min-h-[420px]" data-list-container="ffe">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-[18px] font-normal text-slate-900">FFE</h2>
-          <button class="text-slate-600 hover:text-slate-900 p-1 rounded hover:bg-slate-200/60" onclick="openListMenu('ffe')" title="Opciones de lista">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
-          </button>
-        </div>
-        <form class="flex items-center gap-1.5 border-b border-slate-300/80 pb-1.5 mb-2.5" onsubmit="handleAddTask(event, 'ffe')">
-          <input type="text" placeholder="New item" class="flex-1 bg-transparent text-[13px] placeholder-slate-400 focus:outline-none min-w-0" />
-          <button type="submit" class="text-slate-800 hover:text-black p-1" title="Guardar tarea">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17 3H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2zm-5 13a2 2 0 110-4 2 2 0 010 4zm3-8H5V5h10v3z"/></svg>
-          </button>
-        </form>
-        <div id="list-pending-ffe" class="space-y-2 drop-zone" data-list-id="ffe"></div>
-        <div class="mt-4 pt-2 border-t border-slate-300/40">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[12.5px] font-medium text-slate-800">Done</span>
-            <button onclick="clearDoneTasks('ffe')" class="text-slate-700 hover:text-red-600 p-0.5 rounded" title="Limpiar completadas">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </div>
-          <div id="list-done-ffe" class="space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- =====================================
-           COLUMNA 5: Tramites
-      ====================================== -->
-      <section class="glass-card p-3 flex flex-col min-h-[420px]" data-list-container="tramites">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-[18px] font-normal text-slate-900">Tramites</h2>
-          <button class="text-slate-600 hover:text-slate-900 p-1 rounded hover:bg-slate-200/60" onclick="openListMenu('tramites')" title="Opciones de lista">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
-          </button>
-        </div>
-        <form class="flex items-center gap-1.5 border-b border-slate-300/80 pb-1.5 mb-2.5" onsubmit="handleAddTask(event, 'tramites')">
-          <input type="text" placeholder="New item" class="flex-1 bg-transparent text-[13px] placeholder-slate-400 focus:outline-none min-w-0" />
-          <button type="submit" class="text-slate-800 hover:text-black p-1" title="Guardar tarea">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17 3H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2zm-5 13a2 2 0 110-4 2 2 0 010 4zm3-8H5V5h10v3z"/></svg>
-          </button>
-        </form>
-        <div id="list-pending-tramites" class="space-y-2 drop-zone" data-list-id="tramites"></div>
-        <div class="mt-4 pt-2 border-t border-slate-300/40">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[12.5px] font-medium text-slate-800">Done</span>
-            <button onclick="clearDoneTasks('tramites')" class="text-slate-700 hover:text-red-600 p-0.5 rounded" title="Limpiar completadas">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </div>
-          <div id="list-done-tramites" class="space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- =====================================
-           COLUMNA 6: My note
-      ====================================== -->
-      <section class="glass-card p-3 flex flex-col min-h-[420px]">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-[13px] font-medium text-slate-800">My note</h2>
-          <button onclick="clearNote()" class="text-slate-500 hover:text-slate-800 p-0.5 rounded" title="Limpiar nota">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
-          </button>
-        </div>
-        <textarea
-          id="my-note-textarea"
-          placeholder="Escribe tus notas aquí... (autoguardado)"
-          class="flex-1 w-full bg-transparent resize-none focus:outline-none text-[12.5px] leading-relaxed text-slate-800 placeholder-slate-400"
-        ></textarea>
-      </section>
-
-    </main>
+    <!-- Task Lists, Note & Custom Dynamic Widgets -->
+    <div class="widget-row" id="widgetRow"></div>
   </div>
 
-  <!-- =====================================
-       MODAL: Añadir Evento
-  ====================================== -->
-  <div id="modal-event" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-lg shadow-2xl w-full max-w-md p-5 animate-fade-in">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-semibold text-slate-800">Nuevo evento</h3>
-        <button onclick="closeModal('modal-event')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
-      </div>
-      <form id="form-add-event" class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Título</label>
-          <input id="event-title-input" type="text" required placeholder="Ej: Claustro, Examen DW2A..." class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Fecha</label>
-            <input id="event-date-input" type="date" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Hora (opcional)</label>
-            <input id="event-time-input" type="time" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600" />
-          </div>
-        </div>
-        <div class="flex items-center gap-2 pt-1">
-          <input id="event-allday-input" type="checkbox" class="rounded accent-pink-700" />
-          <label for="event-allday-input" class="text-xs text-slate-700">Todo el día</label>
-        </div>
-        <div id="gcal-create-option" class="hidden items-center gap-2 pt-1 text-xs text-emerald-700">
-          <input id="event-sync-gcal" type="checkbox" checked class="rounded accent-emerald-600" />
-          <label for="event-sync-gcal">Guardar también en Google Calendar</label>
-        </div>
-        <div class="flex justify-end gap-2 pt-3 border-t">
-          <button type="button" onclick="closeModal('modal-event')" class="px-3.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded">Cancelar</button>
-          <button type="submit" class="px-4 py-1.5 text-sm font-medium text-white rounded" style="background-color:#b8326a;">Guardar</button>
-        </div>
-      </form>
+  <!-- Settings FAB -->
+  <button class="fab-settings" id="openSettingsBtn" title="Ajustes y Google Calendar">&#9881;</button>
+
+  <!-- Context Menu -->
+  <div class="ctx-menu" id="ctxMenu">
+    <button class="ctx-item" id="ctxAddTasks">&#9745; + Nueva lista de tareas</button>
+    <button class="ctx-item" id="ctxAddNote">&#128221; + Nueva nota</button>
+    <button class="ctx-item" id="ctxAddLinks">&#128279; + Nuevo cuadro de enlaces</button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-item" id="ctxChangeBg">&#127912; Cambiar fondo</button>
+    <button class="ctx-item" id="ctxResetSizes">&#8634; Restablecer tamaños</button>
+    <div id="ctxCustomActions" style="display:none;">
+      <div class="ctx-sep"></div>
+      <button class="ctx-item" id="ctxRenameWidget">&#9998; Renombrar cuadro</button>
+      <button class="ctx-item danger" id="ctxDeleteWidget">&#128465; Eliminar cuadro</button>
     </div>
   </div>
 
-  <!-- =====================================
-       MODAL: Editar celda del Horario
-  ====================================== -->
-  <div id="modal-schedule" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-lg shadow-2xl w-full max-w-sm p-5 animate-fade-in">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-semibold text-slate-800">Editar clase</h3>
-        <button onclick="closeModal('modal-schedule')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+  <!-- Event Modal -->
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal">
+      <h3>Añadir evento</h3>
+      <div class="form-group">
+        <label>Título</label>
+        <input type="text" id="evTitle" placeholder="Ej. Claustro / Reunión DW2" />
       </div>
-      <form id="form-edit-schedule" class="space-y-3">
-        <div class="text-xs text-slate-500" id="schedule-edit-info"></div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Asignatura / Texto</label>
-          <input id="schedule-text-input" type="text" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Color de fondo</label>
-          <div class="flex items-center gap-2">
-            <input id="schedule-color-input" type="color" class="w-10 h-9 border border-slate-300 rounded cursor-pointer" />
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setSchedColor('#cfe072')" class="w-5 h-5 rounded border" style="background:#cfe072" title="D.I.-DW2"></button>
-              <button type="button" onclick="setSchedColor('#9da88c')" class="w-5 h-5 rounded border" style="background:#9da88c" title="S.I.-DW1"></button>
-              <button type="button" onclick="setSchedColor('#99a7bd')" class="w-5 h-5 rounded border" style="background:#99a7bd" title="FFE"></button>
-              <button type="button" onclick="setSchedColor('#9e95a8')" class="w-5 h-5 rounded border" style="background:#9e95a8" title="ASOR-SR2"></button>
-              <button type="button" onclick="setSchedColor('#c7be97')" class="w-5 h-5 rounded border" style="background:#c7be97" title="PIM"></button>
-              <button type="button" onclick="setSchedColor('#dcdcdc')" class="w-5 h-5 rounded border" style="background:#dcdcdc" title="Vacío / AC"></button>
-              <button type="button" onclick="setSchedColor('#f4f4f5')" class="w-5 h-5 rounded border" style="background:#f4f4f5" title="TUT / REU"></button>
-            </div>
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-3 border-t">
-          <button type="button" onclick="closeModal('modal-schedule')" class="px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded">Cancelar</button>
-          <button type="submit" class="px-4 py-1.5 text-sm font-medium bg-slate-800 text-white rounded hover:bg-slate-700">Aplicar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- =====================================
-       MODAL: Configuración y Google Calendar
-  ====================================== -->
-  <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 animate-fade-in">
-      <div class="flex items-center justify-between mb-4 border-b pb-2.5">
-        <h3 class="text-lg font-semibold text-slate-800">Configuración y Google Calendar</h3>
-        <button onclick="closeModal('modal-settings')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" id="evDate" />
       </div>
-
-      <div class="space-y-5 text-sm">
-        <!-- Sección 1: Google Calendar API -->
-        <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h4 class="font-semibold text-slate-800">1. Sincronizar con Google Calendar</h4>
-            <span id="gcal-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Desconectado</span>
-          </div>
-          <p class="text-xs text-slate-500">
-            Introduce tus credenciales de Google Cloud Console (OAuth 2.0 Client ID y API Key) con tu URL de GitHub Pages en <em>Orígenes de JavaScript autorizados</em>.
-          </p>
-          <input id="setting-gcal-client-id" type="text" placeholder="Google OAuth Client ID (xxx.apps.googleusercontent.com)" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-pink-600" />
-          <input id="setting-gcal-api-key" type="text" placeholder="Google API Key" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-pink-600" />
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="saveGCalConfig()" class="px-3 py-1.5 text-xs font-medium bg-slate-800 text-white rounded hover:bg-slate-700">Guardar claves</button>
-            <button type="button" id="btn-gcal-signin" onclick="handleGCalAuth()" class="px-3 py-1.5 text-xs font-medium text-white rounded" style="background-color:#b8326a;">Conectar con Google</button>
-            <button type="button" id="btn-gcal-sync" onclick="syncGoogleCalendarEvents()" class="hidden px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white rounded hover:bg-emerald-700">Sincronizar ahora</button>
-            <button type="button" id="btn-gcal-signout" onclick="handleGCalSignout()" class="hidden px-3 py-1.5 text-xs font-medium bg-slate-200 text-slate-700 rounded hover:bg-slate-300">Desconectar</button>
-          </div>
-        </div>
-
-        <!-- Sección 2: Importar .ics sin OAuth -->
-        <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
-          <h4 class="font-semibold text-slate-800">2. Importar archivo .ics (sin configurar API)</h4>
-          <p class="text-xs text-slate-500">Exporta tu calendario de Google en formato <code>.ics</code> y súbelo aquí para cargar todos tus eventos en el escritorio.</p>
-          <input type="file" id="ics-file-input" accept=".ics" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-medium file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer" />
-        </div>
-
-        <!-- Sección 3: Fondo y ubicación -->
-        <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
-          <h4 class="font-semibold text-slate-800">3. Apariencia</h4>
-          <div>
-            <label class="block text-xs text-slate-600 mb-1">URL de imagen de fondo</label>
-            <input id="setting-bg-url" type="url" placeholder="https://..." class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-600 mb-1">Ciudad del reloj</label>
-            <input id="setting-location" type="text" placeholder="Madrid" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500" />
-          </div>
-          <button type="button" onclick="saveAppearance()" class="px-3 py-1.5 text-xs font-medium bg-slate-800 text-white rounded hover:bg-slate-700">Aplicar apariencia</button>
-        </div>
-
-        <!-- Sección 4: Copia de seguridad JSON -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
-          <div class="flex gap-2">
-            <button type="button" onclick="exportBackupJSON()" class="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded hover:bg-slate-100">Exportar JSON</button>
-            <label class="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded hover:bg-slate-100 cursor-pointer">
-              Importar JSON
-              <input type="file" id="json-import-input" accept=".json" class="hidden" />
-            </label>
-          </div>
-          <button type="button" onclick="resetDemoData()" class="px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded">Restaurar iniciales</button>
-        </div>
+      <div class="form-group">
+        <label>Hora (opcional, vacío = todo el día)</label>
+        <input type="time" id="evTime" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-soft" onclick="closeModal('eventModal')">Cancelar</button>
+        <button class="btn btn-primary" id="saveEventBtn">Guardar</button>
       </div>
     </div>
   </div>
 
-  <!-- Contenedor de notificaciones toast -->
-  <div id="toast-container" class="fixed bottom-4 left-4 z-50 space-y-2 pointer-events-none"></div>
+  <!-- Schedule Cell Modal -->
+  <div class="modal-backdrop" id="schedModal">
+    <div class="modal">
+      <h3>Editar clase / tramo</h3>
+      <div class="form-group">
+        <label>Texto</label>
+        <input type="text" id="schedText" placeholder="Ej. S.I.-DW1" />
+      </div>
+      <div class="form-group">
+        <label>Color</label>
+        <select id="schedColor">
+          <option value="c-empty">Gris vacío</option>
+          <option value="c-di">Verde lima (D.I.)</option>
+          <option value="c-si">Verde salvia (S.I.)</option>
+          <option value="c-ffe">Azul grisáceo (FFE)</option>
+          <option value="c-asor">Gris azulado (ASOR)</option>
+          <option value="c-pim">Ocre (PIM)</option>
+          <option value="c-ac">Gris claro (AC)</option>
+          <option value="c-white">Blanco (TUT / REU)</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-soft" onclick="closeModal('schedModal')">Cancelar</button>
+        <button class="btn btn-primary" id="saveSchedBtn">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>Ajustes del escritorio</h3>
+
+      <div class="form-group">
+        <label>Client ID de Google OAuth 2.0 (Google Calendar API)</label>
+        <input type="text" id="gcalClientId" placeholder="xxxx.apps.googleusercontent.com" />
+        <div class="status-text" id="gcalStatus">Sin conectar a Google Calendar.</div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start;">
+        <button class="btn btn-primary" id="gcalConnectBtn">Conectar Google Calendar</button>
+        <button class="btn btn-soft" id="gcalSyncBtn">Sincronizar</button>
+      </div>
+
+      <hr class="section-divider" />
+
+      <div class="form-group">
+        <label>Importar eventos desde archivo .ics</label>
+        <input type="file" id="icsInput" accept=".ics" />
+      </div>
+
+      <div class="form-group">
+        <label>URL de imagen de fondo</label>
+        <input type="url" id="bgUrlInput" placeholder="https://..." />
+      </div>
+
+      <hr class="section-divider" />
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-soft" id="exportJsonBtn">Exportar .json</button>
+          <button class="btn btn-soft" id="importJsonBtn">Importar .json</button>
+          <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
+        </div>
+        <button class="btn btn-danger" id="resetSizesBtn">Restablecer tamaños</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-soft" onclick="closeModal('settingsModal')">Cerrar</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">Guardar ajustes</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    /* ============================================================
-       CONSTANTES Y ESTADO INICIAL
-    ============================================================ */
-    const STORAGE_KEY = 'jsaez_dashboard_v1';
-    const DEFAULT_BG = 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1920&q=85';
+    const STORAGE_KEY = 'jsaez_desktop_v2';
+    const MONTHS_ES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+    const DEFAULT_BG = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80';
 
-    const SCHEDULE_TIMES = ['08:20', '09:15', '10:10', '11:05', '11:30', '12:25', '13:20', '14:15'];
-    const DAY_LABELS = ['L', 'M', 'X', 'J', 'V'];
-
-    function createInitialSchedule() {
-      // Colores fieles a la captura
-      const C = {
-        DI: '#cfe072',    // verde oliva/lima
-        SI: '#9da88c',    // verde grisáceo
-        FFE: '#99a7bd',   // azul grisáceo
-        ASOR: '#9e95a8',  // morado grisáceo
-        PIM: '#c7be97',   // beige/arena
-        AC: '#d1d5db',    // gris claro
-        TUT: '#f3f4f6',   // blanco/gris muy claro
-        EMPTY: '#d9dbde'  // gris celda vacía
-      };
-
-      return {
-        '08:20': [
-          { text: '', color: C.EMPTY },
-          { text: '', color: C.EMPTY },
-          { text: '', color: C.EMPTY },
-          { text: '', color: C.EMPTY },
-          { text: 'D.I.-DW2', color: C.DI }
-        ],
-        '09:15': [
-          { text: '', color: C.EMPTY },
-          { text: '', color: C.EMPTY },
-          { text: '', color: C.EMPTY },
-          { text: '', color: C.EMPTY },
-          { text: 'D.I.-DW2', color: C.DI }
-        ],
-        '10:10': [
-          { text: 'S.I.-DW1', color: C.SI },
-          { text: 'FFE-DW1', color: C.FFE },
-          { text: 'ASOR-SR2', color: C.ASOR },
-          { text: '-AC-', color: C.AC },
-          { text: 'S.I.-DW1', color: C.SI }
-        ],
-        '11:05': [
-          { text: '', color: C.EMPTY }, // Recreo (colspan 5)
-        ],
-        '11:30': [
-          { text: 'S.I.-DW1', color: C.SI },
-          { text: 'S.I.-DW1', color: C.SI },
-          { text: 'FFE-DW2', color: C.FFE },
-          { text: 'S.I.-DW1', color: C.SI },
-          { text: 'FFE-DW2', color: C.FFE }
-        ],
-        '12:25': [
-          { text: 'D.I.-DW2', color: C.DI },
-          { text: 'FFE-DW1', color: C.FFE },
-          { text: 'FFE-DW1', color: C.FFE },
-          { text: 'ASOR-SR2', color: C.ASOR },
-          { text: 'FFE-DW2', color: C.FFE }
-        ],
-        '13:20': [
-          { text: 'PIM', color: C.PIM },
-          { text: 'ASOR-SR2', color: C.ASOR },
-          { text: 'S.I.-DW1', color: C.SI },
-          { text: 'PIM', color: C.PIM },
-          { text: 'D.I.-DW2', color: C.DI }
-        ],
-        '14:15': [
-          { text: 'TUT-DW2', color: C.TUT },
-          { text: '', color: C.EMPTY },
-          { text: 'REU-Dp', color: C.TUT },
-          { text: 'REU-EE', color: C.TUT },
-          { text: '', color: C.EMPTY }
-        ]
-      };
-    }
-
-    function createInitialState() {
-      const today = new Date();
-      return {
-        settings: {
-          bgUrl: DEFAULT_BG,
-          location: 'Madrid',
-          gcalClientId: '',
-          gcalApiKey: ''
+    const DEFAULT_STATE = {
+      bgUrl: DEFAULT_BG,
+      gcalClientId: '',
+      widgetSizes: {},
+      events: [
+        { id: 'ev1', date: '2026-12-26', time: '', title: '¡Feliz cumpleaños!', source: 'local' },
+        { id: 'ev2', date: '2026-12-03', time: '', title: 'DW2A Práctica', source: 'local' },
+        { id: 'ev3', date: '2026-12-07', time: '', title: 'No lectivo', source: 'local' },
+        { id: 'ev4', date: '2026-12-08', time: '', title: 'No lectivo', source: 'local' },
+        { id: 'ev5', date: '2026-12-09', time: '', title: 'Claustro', source: 'local' },
+        { id: 'ev6', date: '2026-12-10', time: '', title: 'DW1/DW2', source: 'local' },
+        { id: 'ev7', date: '2026-12-11', time: '', title: 'DW2A Entrega', source: 'local' },
+        { id: 'ev8', date: '2026-12-15', time: '', title: 'Eval. DW', source: 'local' },
+        { id: 'ev9', date: '2026-12-17', time: '', title: 'Reunión FFE', source: 'local' },
+        { id: 'ev10', date: '2026-12-18', time: '', title: 'DW2A Revisión', source: 'local' },
+        { id: 'ev11', date: '2026-12-21', time: '', title: 'Cierre RA', source: 'local' },
+        { id: 'ev12', date: '2026-12-22', time: '', title: 'ASOR / DW', source: 'local' }
+      ],
+      schedule: {
+        times: ['08:20','09:15','10:10','11:05','11:30','12:25','13:20','14:15'],
+        cells: {
+          '0-4': { text: 'D.I.-DW2', cls: 'c-di' },
+          '1-4': { text: 'D.I.-DW2', cls: 'c-di' },
+          '2-0': { text: 'S.I.-DW1', cls: 'c-si' },
+          '2-1': { text: 'FFE-DW1', cls: 'c-ffe' },
+          '2-2': { text: 'ASOR-SR2', cls: 'c-asor' },
+          '2-3': { text: '—AC—', cls: 'c-ac' },
+          '2-4': { text: 'S.I.-DW1', cls: 'c-si' },
+          '4-0': { text: 'S.I.-DW1', cls: 'c-si' },
+          '4-1': { text: 'S.I.-DW1', cls: 'c-si' },
+          '4-2': { text: 'FFE-DW2', cls: 'c-ffe' },
+          '4-3': { text: 'S.I.-DW1', cls: 'c-si' },
+          '4-4': { text: 'FFE-DW2', cls: 'c-ffe' },
+          '5-0': { text: 'D.I.-DW2', cls: 'c-di' },
+          '5-1': { text: 'FFE-DW1', cls: 'c-ffe' },
+          '5-2': { text: 'FFE-DW1', cls: 'c-ffe' },
+          '5-3': { text: 'ASOR-SR2', cls: 'c-asor' },
+          '5-4': { text: 'FFE-DW2', cls: 'c-ffe' },
+          '6-0': { text: 'PIM', cls: 'c-pim' },
+          '6-1': { text: 'ASOR-SR2', cls: 'c-asor' },
+          '6-2': { text: 'S.I.-DW1', cls: 'c-si' },
+          '6-3': { text: 'PIM', cls: 'c-pim' },
+          '6-4': { text: 'D.I.-DW2', cls: 'c-di' },
+          '7-0': { text: 'TUT-DW2', cls: 'c-white' },
+          '7-2': { text: 'REU-Dp', cls: 'c-white' },
+          '7-3': { text: 'REU-EE', cls: 'c-white' }
+        }
+      },
+      customWidgets: [
+        {
+          id: 'clases',
+          type: 'tasks',
+          title: 'Clases',
+          builtin: true,
+          items: [
+            { id: 't1', text: "Docker Engine Pr's", done: false },
+            { id: 't2', text: 'Corregir cuadernos DW2A', done: true },
+            { id: 't3', text: 'Enunciado Sitch -> Figma', done: true }
+          ]
         },
-        note: '',
-        tasks: {
-          clases: {
-            pending: [
-              { id: 'c1', text: "Docker Engine Pr's" }
-            ],
-            done: [
-              { id: 'c2', text: 'Corregir cuadernos DW2A' },
-              { id: 'c3', text: 'Enunciado Sitch -> Figma' }
-            ]
-          },
-          ffe: {
-            pending: [
-              { id: 'f1', text: 'GMV Convenio' },
-              { id: 'f2', text: 'CVs Hispa SW- Envia Guadalupe' }
-            ],
-            done: [
-              { id: 'f3', text: 'CVs a Arexdata' }
-            ]
-          },
-          tramites: {
-            pending: [
-              { id: 't1', text: 'Muriel 16.Santi 15. Chen 17. Thiago16.' },
-              { id: 't2', text: 'Informe Conchi' },
-              { id: 't3', text: 'Informe Socorro' }
-            ],
-            done: [
-              { id: 't4', text: "Hoja Cloud RA's Dw2A" }
-            ]
-          }
+        {
+          id: 'ffe',
+          type: 'tasks',
+          title: 'FFE',
+          builtin: true,
+          items: [
+            { id: 't4', text: 'GMV Convenio', done: false },
+            { id: 't5', text: 'CVs Hispa SW- Envia Guadalupe', done: false },
+            { id: 't6', text: 'CVs a Arexdata', done: true }
+          ]
         },
-        events: [
-          { id: 'ev-1', date: '2026-12-03', title: 'DW1A', allDay: true, time: '' },
-          { id: 'ev-2', date: '2026-12-07', title: 'No lectivo', allDay: true, time: '' },
-          { id: 'ev-3', date: '2026-12-08', title: 'No lectivo', allDay: true, time: '' },
-          { id: 'ev-4', date: '2026-12-09', title: 'Claustro', allDay: true, time: '' },
-          { id: 'ev-5', date: '2026-12-10', title: 'EXAMEN DW1A', allDay: true, time: '' },
-          { id: 'ev-6', date: '2026-12-11', title: 'DW2A Cule', allDay: true, time: '' },
-          { id: 'ev-7', date: '2026-12-15', title: 'EVAL DW2A', allDay: true, time: '' },
-          { id: 'ev-8', date: '2026-12-17', title: '14:15 REU', allDay: false, time: '14:15' },
-          { id: 'ev-9', date: '2026-12-18', title: 'DW2A Revisión', allDay: true, time: '' },
-          { id: 'ev-10', date: '2026-12-21', title: 'Cena Na', allDay: true, time: '' },
-          { id: 'ev-11', date: '2026-12-22', title: 'DAW1A', allDay: true, time: '' },
-          { id: 'ev-12', date: '2026-12-29', title: '¡Feliz cumpleaños!', allDay: true, time: '' }
-        ],
-        schedule: createInitialSchedule(),
-        viewYear: today.getFullYear(),
-        viewMonth: today.getMonth(),
-        selectedDate: toISODate(today)
-      };
-    }
+        {
+          id: 'tramites',
+          type: 'tasks',
+          title: 'Tramites',
+          builtin: true,
+          items: [
+            { id: 't7', text: 'Muriel 16.Santi 15. Chen 17. Thiago16.', done: false },
+            { id: 't8', text: 'Informe Conchi', done: false },
+            { id: 't9', text: 'Informe Socorro', done: false },
+            { id: 't10', text: "Hoja Cloud RA's Dw2A", done: true }
+          ]
+        },
+        {
+          id: 'mynote',
+          type: 'note',
+          title: 'My note',
+          builtin: true,
+          text: ''
+        }
+      ]
+    };
 
     let state = loadState();
-    let editingScheduleCell = null;
-    let draggedTask = null;
-    let gcalTokenClient = null;
+    let viewDate = new Date(2026, 11, 26);
+    let selectedDateStr = '2026-12-26';
+    let editingSchedKey = null;
+    let ctxTargetWidgetId = null;
+    let dragPayload = null;
     let gcalAccessToken = null;
 
-    /* ============================================================
-       PERSISTENCIA Y UTILIDADES
-    ============================================================ */
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createInitialState();
+        if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        const fallback = createInitialState();
-        return {
-          ...fallback,
-          ...parsed,
-          settings: { ...fallback.settings, ...(parsed.settings || {}) },
-          tasks: parsed.tasks || fallback.tasks,
-          events: Array.isArray(parsed.events) ? parsed.events : fallback.events,
-          schedule: parsed.schedule || fallback.schedule
-        };
-      } catch (e) {
-        console.error('Error cargando estado:', e);
-        return createInitialState();
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
       }
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Error guardando estado:', e);
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function toISODate(d) {
+    function applyBackground() {
+      const url = state.bgUrl || DEFAULT_BG;
+      document.body.style.backgroundImage = `linear-gradient(rgba(10, 26, 36, 0.08), rgba(10, 26, 36, 0.18)), url('${url}')`;
+    }
+
+    function formatISO(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
     }
 
-    function formatDateDMY(iso) {
-      const [y, m, d] = iso.split('-');
-      return `${d}. ${m}. ${y}`;
+    function getISOWeek(d) {
+      const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNr = (target.getUTCDay() + 6) % 7;
+      target.setUTCDate(target.getUTCDate() - dayNr + 3);
+      const firstThursday = new Date(Date.UTC(target.getUTCFullYear(), 0, 4));
+      const diff = (target - firstThursday) / 86400000;
+      return 1 + Math.floor(diff / 7);
     }
 
-    function getISOWeek(date) {
-      const temp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-      const dayNum = temp.getUTCDay() || 7;
-      temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
-      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
-      return Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
-    }
-
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-800 text-white',
-        success: 'bg-emerald-700 text-white',
-        error: 'bg-red-700 text-white'
-      };
-      el.className = `px-3.5 py-2 rounded shadow-lg text-xs font-medium animate-fade-in ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
-    }
-
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    /* ============================================================
-       RENDER: FONDO Y RELOJ
-    ============================================================ */
-    function applyAppearance() {
-      document.body.style.backgroundImage = `url('${state.settings.bgUrl || DEFAULT_BG}')`;
-      document.getElementById('clock-location').textContent = state.settings.location || 'Madrid';
-    }
-
+    /* CLOCK */
     function updateClock() {
       const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      document.getElementById('clock-time').textContent = `${hh}:${mm}`;
-
-      const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-      document.getElementById('clock-date').textContent = dateStr;
-
-      const agendaStr = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-      document.getElementById('agenda-today-label').textContent = agendaStr;
+      const timeStr = now.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', month: 'short' });
+      document.getElementById('clockTime').textContent = timeStr;
+      document.getElementById('clockDate').textContent = dateStr;
     }
 
-    /* ============================================================
-       RENDER: CALENDARIO MENSUAL
-    ============================================================ */
+    /* CALENDAR */
     function renderCalendar() {
-      const year = state.viewYear;
-      const month = state.viewMonth;
-      const firstDay = new Date(year, month, 1);
-      const lastDay = new Date(year, month + 1, 0);
-      const startWeekday = firstDay.getDay(); // 0 = Sun
-      const daysInMonth = lastDay.getDate();
-
-      const monthNames = [
-        'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
-        'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
-      ];
-      document.getElementById('cal-month-label').textContent = monthNames[month];
-
-      const refDate = new Date(state.selectedDate + 'T12:00:00');
-      document.getElementById('cal-week-label').textContent = `WEEK #${getISOWeek(refDate)}`;
-
-      const grid = document.getElementById('calendar-days-grid');
+      const grid = document.getElementById('calGrid');
       grid.innerHTML = '';
 
-      // Huecos antes del día 1
-      for (let i = 0; i < startWeekday; i++) {
-        const empty = document.createElement('div');
-        empty.className = 'min-h-[42px]';
-        grid.appendChild(empty);
-      }
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const startWeekday = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
 
-      const todayISO = toISODate(new Date());
+      document.getElementById('calMonthLabel').textContent = MONTHS_ES[month];
+      document.getElementById('calWeekLabel').textContent = `SEMANA #${getISOWeek(new Date(selectedDateStr + 'T12:00:00'))}`;
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateISO = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const dayEvents = state.events.filter(ev => ev.date === dateISO);
-        const isSelected = dateISO === state.selectedDate;
-        const isToday = dateISO === todayISO;
+      const todayStr = formatISO(new Date());
+      const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
 
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = `min-h-[44px] p-0.5 rounded text-left flex flex-col items-center transition ${
-          isSelected
-            ? 'bg-slate-400/35 ring-1 ring-slate-600/40'
-            : 'hover:bg-slate-300/35'
-        }`;
-
-        const numClass = isToday
-          ? 'font-bold text-[#b8326a]'
-          : 'font-medium text-slate-800';
-
-        let eventsHtml = '';
-        const visibleEvents = dayEvents.slice(0, 2);
-        visibleEvents.forEach(ev => {
-          eventsHtml += `<span class="cal-event-pill w-full">${escapeHTML(ev.title)}</span>`;
-        });
-        if (dayEvents.length > 2) {
-          eventsHtml += `<span class="text-[8.5px] text-slate-600 font-medium">+${dayEvents.length - 2}</span>`;
+      for (let i = 0; i < totalCells; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-day';
+        let cellDate;
+        if (i < startWeekday) {
+          cellDate = new Date(year, month - 1, prevMonthDays - startWeekday + 1 + i);
+          cell.classList.add('other-month');
+        } else if (i >= startWeekday + daysInMonth) {
+          cellDate = new Date(year, month + 1, i - startWeekday - daysInMonth + 1);
+          cell.classList.add('other-month');
+        } else {
+          cellDate = new Date(year, month, i - startWeekday + 1);
         }
 
-        cell.innerHTML = `
-          <span class="text-[11px] leading-none mb-0.5 ${numClass}">${String(d).padStart(2, '0')}</span>
-          <div class="w-full px-0.5">${eventsHtml}</div>
-        `;
+        const iso = formatISO(cellDate);
+        if (iso === todayStr) cell.classList.add('today');
+        if (iso === selectedDateStr) cell.classList.add('selected');
+
+        const num = document.createElement('div');
+        num.className = 'cal-num';
+        num.textContent = String(cellDate.getDate()).padStart(2, '0');
+        cell.appendChild(num);
+
+        const dayEvents = state.events.filter(e => e.date === iso);
+        dayEvents.slice(0, 2).forEach(ev => {
+          const pill = document.createElement('div');
+          pill.className = 'cal-pill';
+          pill.textContent = ev.title;
+          pill.title = ev.time ? `${ev.time} ${ev.title}` : ev.title;
+          cell.appendChild(pill);
+        });
+        if (dayEvents.length > 2) {
+          const more = document.createElement('div');
+          more.style.cssText = 'font-size:8px;color:var(--muted);';
+          more.textContent = `+${dayEvents.length - 2}`;
+          cell.appendChild(more);
+        }
 
         cell.addEventListener('click', () => {
-          state.selectedDate = dateISO;
-          saveState();
+          selectedDateStr = iso;
           renderCalendar();
+          renderAgenda();
         });
-
         grid.appendChild(cell);
       }
 
-      renderSelectedDatePanel();
-    }
+      const selDate = new Date(selectedDateStr + 'T12:00:00');
+      const d = String(selDate.getDate()).padStart(2, '0');
+      const m = String(selDate.getMonth() + 1).padStart(2, '0');
+      const y = selDate.getFullYear();
+      document.getElementById('calSideDate').textContent = `${d}. ${m}. ${y}`;
 
-    function renderSelectedDatePanel() {
-      document.getElementById('selected-date-display').textContent = formatDateDMY(state.selectedDate);
-      const container = document.getElementById('selected-date-events');
-      const dayEvents = state.events.filter(ev => ev.date === state.selectedDate);
-
-      if (dayEvents.length === 0) {
-        container.innerHTML = `<div class="text-slate-500 text-[12px] pt-1">Sin eventos</div>`;
-        return;
-      }
-
-      container.innerHTML = dayEvents.map(ev => `
-        <div class="bg-white/75 rounded p-1.5 border border-slate-300/60 flex items-start justify-between gap-1.5 group">
-          <div class="min-w-0">
-            <div class="font-medium text-slate-800 leading-tight break-words">${escapeHTML(ev.title)}</div>
-            <div class="text-[10px] text-slate-500 mt-0.5">${ev.allDay || !ev.time ? 'Todo el día' : ev.time}</div>
-          </div>
-          <button onclick="deleteEvent('${ev.id}')" class="text-slate-400 hover:text-red-600 opacity-70 group-hover:opacity-100 text-xs leading-none px-0.5" title="Eliminar">&times;</button>
-        </div>
-      `).join('');
-    }
-
-    /* ============================================================
-       RENDER: AGENDA
-    ============================================================ */
-    function renderAgenda() {
-      const todayISO = toISODate(new Date());
-      const todayEvents = state.events.filter(ev => ev.date === todayISO);
-      const todayContainer = document.getElementById('agenda-today-list');
-
-      if (todayEvents.length === 0) {
-        todayContainer.className = 'text-center text-[11px] text-slate-400 py-6';
-        todayContainer.innerHTML = 'No hay eventos hoy';
+      const sideEvs = document.getElementById('calSideEvents');
+      sideEvs.innerHTML = '';
+      const selectedEvents = state.events.filter(e => e.date === selectedDateStr);
+      if (!selectedEvents.length) {
+        sideEvs.innerHTML = '<div style="font-size:12px;color:var(--muted);">Sin eventos</div>';
       } else {
-        todayContainer.className = 'space-y-1.5 py-2 text-left';
-        todayContainer.innerHTML = todayEvents.map(ev => `
-          <div class="bg-white/70 rounded p-2 border border-slate-200/80 text-[11.5px]">
-            <div class="font-medium text-slate-800">${escapeHTML(ev.title)}</div>
-            <div class="text-[10px] text-slate-500">${ev.allDay || !ev.time ? 'Todo el día' : ev.time}</div>
-          </div>
-        `).join('');
+        selectedEvents.forEach(ev => {
+          const box = document.createElement('div');
+          box.className = 'cal-side-event';
+          box.innerHTML = `<div>${escapeHtml(ev.title)}</div><small>${ev.time || 'Todo el día'}</small>`;
+          if (ev.source !== 'gcal') {
+            const del = document.createElement('button');
+            del.className = 'task-del';
+            del.style.opacity = '1';
+            del.style.float = 'right';
+            del.textContent = '×';
+            del.onclick = () => {
+              state.events = state.events.filter(x => x.id !== ev.id);
+              saveState();
+              renderCalendar();
+              renderAgenda();
+            };
+            box.prepend(del);
+          }
+          sideEvs.appendChild(box);
+        });
       }
-
-      // Próximos eventos (futuros)
-      const upcoming = state.events
-        .filter(ev => ev.date > todayISO)
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .slice(0, 6);
-
-      const upcomingContainer = document.getElementById('agenda-upcoming-list');
-      if (upcoming.length === 0) {
-        upcomingContainer.innerHTML = '<div class="text-[10.5px] text-slate-400 text-center">Sin próximos eventos</div>';
-        return;
-      }
-
-      upcomingContainer.innerHTML = upcoming.map(ev => {
-        const dObj = new Date(ev.date + 'T12:00:00');
-        const dayNum = String(dObj.getDate()).padStart(2, '0');
-        const monShort = dObj.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
-        return `
-          <div class="flex items-center gap-2 text-left">
-            <div class="w-8 h-8 rounded border border-slate-700 bg-white flex flex-col items-center justify-center flex-shrink-0 leading-none">
-              <span class="text-[10px] font-bold text-slate-900">${dayNum}</span>
-              <span class="text-[8px] uppercase text-slate-500">${monShort}</span>
-            </div>
-            <div class="min-w-0">
-              <div class="text-[11px] font-medium text-slate-800 truncate">${escapeHTML(ev.title)}</div>
-              <div class="text-[9.5px] text-slate-500">${ev.allDay || !ev.time ? 'Todo el día' : ev.time}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
-    /* ============================================================
-       RENDER: HORARIO JSáez
-    ============================================================ */
+    /* AGENDA */
+    function renderAgenda() {
+      const selDate = new Date(selectedDateStr + 'T12:00:00');
+      document.getElementById('agendaBadgeDay').textContent = selDate.getDate();
+      document.getElementById('agendaDateSub').textContent = selDate.toLocaleDateString('es-ES', {
+        weekday: 'short', day: 'numeric', month: 'short'
+      });
+
+      const list = document.getElementById('agendaList');
+      list.innerHTML = '';
+      const evs = state.events.filter(e => e.date === selectedDateStr);
+      if (!evs.length) {
+        list.innerHTML = '<div style="font-size:11.5px;color:var(--muted);padding:10px 0;">Nada programado para este día.</div>';
+        return;
+      }
+      evs.forEach(ev => {
+        const row = document.createElement('div');
+        row.className = 'agenda-item';
+        row.innerHTML = `<div class="agenda-item-time">${ev.time || 'Día'}</div><div><strong>${escapeHtml(ev.title)}</strong></div>`;
+        list.appendChild(row);
+      });
+    }
+
+    /* SCHEDULE */
     function renderSchedule() {
-      const tbody = document.getElementById('schedule-tbody');
-      tbody.innerHTML = '';
-
-      SCHEDULE_TIMES.forEach(time => {
-        const tr = document.createElement('tr');
-
-        const tdTime = document.createElement('td');
-        tdTime.className = 'schedule-cell-time';
-        tdTime.textContent = time;
-        tr.appendChild(tdTime);
-
-        if (time === '11:05') {
-          const tdBreak = document.createElement('td');
-          tdBreak.colSpan = 5;
-          tdBreak.style.backgroundColor = '#d6d8db';
-          tdBreak.className = 'text-[10px] text-slate-600 h-[18px]';
-          tdBreak.textContent = '';
-          tr.appendChild(tdBreak);
-          tbody.appendChild(tr);
+      const table = document.getElementById('schedTable');
+      const days = ['L','M','X','J','V'];
+      let html = `<thead><tr><th class="sched-time">JSáez</th>${days.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+      state.schedule.times.forEach((time, r) => {
+        if (r === 3) {
+          html += `<tr><td class="sched-time">${time}</td><td colspan="5" class="c-recreo">Recreo</td></tr>`;
           return;
         }
-
-        const rowCells = state.schedule[time] || [];
-        for (let col = 0; col < 5; col++) {
-          const cellData = rowCells[col] || { text: '', color: '#d9dbde' };
-          const td = document.createElement('td');
-          td.className = 'schedule-cell-editable font-semibold text-slate-900 h-[29px]';
-          td.style.backgroundColor = cellData.color || '#d9dbde';
-          td.textContent = cellData.text || '';
-          td.title = 'Clic para editar';
-          td.addEventListener('click', () => openScheduleEditor(time, col));
-          tr.appendChild(td);
+        html += `<tr><td class="sched-time">${time}</td>`;
+        for (let c = 0; c < 5; c++) {
+          const key = `${r}-${c}`;
+          const cell = state.schedule.cells[key] || { text: '', cls: 'c-empty' };
+          html += `<td class="sched-cell ${cell.cls}" data-key="${key}">${escapeHtml(cell.text)}</td>`;
         }
-
-        tbody.appendChild(tr);
+        html += `</tr>`;
       });
-    }
+      html += `</tbody>`;
+      table.innerHTML = html;
 
-    function openScheduleEditor(time, col) {
-      editingScheduleCell = { time, col };
-      const cell = (state.schedule[time] && state.schedule[time][col]) || { text: '', color: '#d9dbde' };
-      document.getElementById('schedule-edit-info').textContent = `Día: ${DAY_LABELS[col]} · Hora: ${time}`;
-      document.getElementById('schedule-text-input').value = cell.text || '';
-      document.getElementById('schedule-color-input').value = cell.color || '#d9dbde';
-      openModal('modal-schedule');
-    }
-
-    function setSchedColor(hex) {
-      document.getElementById('schedule-color-input').value = hex;
-    }
-
-    document.getElementById('form-edit-schedule').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!editingScheduleCell) return;
-      const { time, col } = editingScheduleCell;
-      if (!state.schedule[time]) state.schedule[time] = [];
-      state.schedule[time][col] = {
-        text: document.getElementById('schedule-text-input').value.trim(),
-        color: document.getElementById('schedule-color-input').value
-      };
-      saveState();
-      renderSchedule();
-      closeModal('modal-schedule');
-      showToast('Horario actualizado', 'success');
-    });
-
-    /* ============================================================
-       RENDER: LISTAS DE TAREAS (Clases, FFE, Tramites)
-    ============================================================ */
-    function renderAllTaskLists() {
-      ['clases', 'ffe', 'tramites'].forEach(renderTaskList);
-    }
-
-    function renderTaskList(listId) {
-      const data = state.tasks[listId] || { pending: [], done: [] };
-      const pendingEl = document.getElementById(`list-pending-${listId}`);
-      const doneEl = document.getElementById(`list-done-${listId}`);
-
-      pendingEl.innerHTML = data.pending.map(task => `
-        <div
-          class="task-item flex items-start justify-between gap-2 group text-[12.5px] leading-snug text-slate-900 py-0.5 rounded"
-          draggable="true"
-          data-list-id="${listId}"
-          data-task-id="${task.id}"
-        >
-          <div class="flex items-start gap-2 min-w-0">
-            <input type="checkbox" class="task-checkbox" onchange="toggleTask('${listId}', '${task.id}', true)" />
-            <span class="break-words cursor-pointer" ondblclick="editTaskText('${listId}', '${task.id}')">${escapeHTML(task.text)}</span>
-          </div>
-          <div class="flex items-center gap-1 flex-shrink-0">
-            <button onclick="deleteTask('${listId}', '${task.id}', 'pending')" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-600 transition" title="Eliminar">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-            <span class="text-slate-600 cursor-grab active:cursor-grabbing select-none text-[13px] leading-none" title="Arrastrar">≡</span>
-          </div>
-        </div>
-      `).join('');
-
-      doneEl.innerHTML = data.done.map(task => `
-        <div class="flex items-start justify-between gap-2 group text-[12px] leading-snug text-slate-500">
-          <div class="flex items-start gap-2 min-w-0">
-            <input type="checkbox" checked class="task-checkbox" onchange="toggleTask('${listId}', '${task.id}', false)" />
-            <span class="line-through break-words">${escapeHTML(task.text)}</span>
-          </div>
-          <button onclick="deleteTask('${listId}', '${task.id}', 'done')" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-600 transition flex-shrink-0" title="Eliminar">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-      `).join('');
-
-      attachDragHandlers(pendingEl);
-    }
-
-    function handleAddTask(e, listId) {
-      e.preventDefault();
-      const input = e.target.querySelector('input');
-      const text = input.value.trim();
-      if (!text) return;
-      state.tasks[listId].pending.unshift({
-        id: 't-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-        text
-      });
-      input.value = '';
-      saveState();
-      renderTaskList(listId);
-    }
-
-    function toggleTask(listId, taskId, markDone) {
-      const from = markDone ? 'pending' : 'done';
-      const to = markDone ? 'done' : 'pending';
-      const idx = state.tasks[listId][from].findIndex(t => t.id === taskId);
-      if (idx === -1) return;
-      const [item] = state.tasks[listId][from].splice(idx, 1);
-      state.tasks[listId][to].unshift(item);
-      saveState();
-      renderTaskList(listId);
-    }
-
-    function deleteTask(listId, taskId, bucket) {
-      state.tasks[listId][bucket] = state.tasks[listId][bucket].filter(t => t.id !== taskId);
-      saveState();
-      renderTaskList(listId);
-    }
-
-    function clearDoneTasks(listId) {
-      if (state.tasks[listId].done.length === 0) return;
-      state.tasks[listId].done = [];
-      saveState();
-      renderTaskList(listId);
-      showToast('Tareas completadas eliminadas');
-    }
-
-    function openListMenu(listId) {
-      showToast(`Doble clic en una tarea de "${listId}" para editarla.`);
-    }
-
-    function editTaskText(listId, taskId) {
-      const item = state.tasks[listId].pending.find(t => t.id === taskId);
-      if (!item) return;
-      const updated = prompt('Editar tarea:', item.text);
-      if (updated !== null && updated.trim() !== '') {
-        item.text = updated.trim();
-        saveState();
-        renderTaskList(listId);
-      }
-    }
-
-    /* Drag & Drop para reordenar o mover tareas entre columnas */
-    function attachDragHandlers(zone) {
-      zone.querySelectorAll('.task-item').forEach(el => {
-        el.addEventListener('dragstart', () => {
-          draggedTask = {
-            listId: el.dataset.listId,
-            taskId: el.dataset.taskId
-          };
-          el.classList.add('dragging');
-        });
-        el.addEventListener('dragend', () => {
-          el.classList.remove('dragging');
-          draggedTask = null;
+      table.querySelectorAll('.sched-cell').forEach(td => {
+        td.addEventListener('click', () => {
+          editingSchedKey = td.dataset.key;
+          const cell = state.schedule.cells[editingSchedKey] || { text: '', cls: 'c-empty' };
+          document.getElementById('schedText').value = cell.text;
+          document.getElementById('schedColor').value = cell.cls;
+          openModal('schedModal');
         });
       });
-
-      zone.ondragover = (e) => e.preventDefault();
-      zone.ondrop = (e) => {
-        e.preventDefault();
-        if (!draggedTask) return;
-        const targetListId = zone.dataset.listId;
-        const { listId: sourceListId, taskId } = draggedTask;
-        const idx = state.tasks[sourceListId].pending.findIndex(t => t.id === taskId);
-        if (idx === -1) return;
-        const [moved] = state.tasks[sourceListId].pending.splice(idx, 1);
-        state.tasks[targetListId].pending.push(moved);
-        saveState();
-        renderTaskList(sourceListId);
-        if (targetListId !== sourceListId) renderTaskList(targetListId);
-      };
     }
 
-    /* ============================================================
-       NOTAS
-    ============================================================ */
-    const noteEl = document.getElementById('my-note-textarea');
-    noteEl.addEventListener('input', () => {
-      state.note = noteEl.value;
-      saveState();
-    });
+    /* WIDGETS (TASKS, NOTES, LINKS) */
+    function renderWidgets() {
+      const row = document.getElementById('widgetRow');
+      row.innerHTML = '';
 
-    function clearNote() {
-      state.note = '';
-      noteEl.value = '';
-      saveState();
-      showToast('Nota limpiada');
-    }
+      state.customWidgets.forEach(w => {
+        const panel = document.createElement('div');
+        panel.className = `panel ${w.type === 'note' ? 'note-panel' : 'task-panel'}`;
+        panel.dataset.widgetId = w.id;
+        panel.id = `widget-${w.id}`;
 
-    /* ============================================================
-       EVENTOS: CREAR Y BORRAR
-    ============================================================ */
-    function openAddEventModal(defaultDate) {
-      document.getElementById('event-title-input').value = '';
-      document.getElementById('event-date-input').value = defaultDate || state.selectedDate || toISODate(new Date());
-      document.getElementById('event-time-input').value = '';
-      document.getElementById('event-allday-input').checked = true;
-      const gcalOpt = document.getElementById('gcal-create-option');
-      if (gcalAccessToken) {
-        gcalOpt.classList.remove('hidden');
-        gcalOpt.classList.add('flex');
-      } else {
-        gcalOpt.classList.add('hidden');
-        gcalOpt.classList.remove('flex');
-      }
-      openModal('modal-event');
-    }
+        // Header
+        const header = document.createElement('div');
+        header.className = 'widget-header';
+        const titleEl = document.createElement('span');
+        titleEl.className = 'widget-title';
+        titleEl.textContent = w.title;
+        titleEl.title = 'Doble clic para renombrar';
+        titleEl.addEventListener('dblclick', () => renameWidget(w.id));
+        header.appendChild(titleEl);
 
-    document.getElementById('cal-add-event-btn').addEventListener('click', () => openAddEventModal(state.selectedDate));
-    document.getElementById('agenda-add-btn').addEventListener('click', () => openAddEventModal(toISODate(new Date())));
-
-    document.getElementById('form-add-event').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = document.getElementById('event-title-input').value.trim();
-      const date = document.getElementById('event-date-input').value;
-      const time = document.getElementById('event-time-input').value;
-      const allDay = document.getElementById('event-allday-input').checked || !time;
-
-      if (!title || !date) return;
-
-      const newEv = {
-        id: 'ev-' + Date.now(),
-        title,
-        date,
-        time: allDay ? '' : time,
-        allDay
-      };
-
-      state.events.push(newEv);
-      state.selectedDate = date;
-      saveState();
-      renderCalendar();
-      renderAgenda();
-      closeModal('modal-event');
-
-      // Crear también en Google Calendar si está conectado
-      const syncGcal = document.getElementById('event-sync-gcal').checked;
-      if (gcalAccessToken && syncGcal) {
-        await createEventInGoogleCalendar(newEv);
-      } else {
-        showToast('Evento añadido', 'success');
-      }
-    });
-
-    function deleteEvent(id) {
-      state.events = state.events.filter(ev => ev.id !== id);
-      saveState();
-      renderCalendar();
-      renderAgenda();
-      showToast('Evento eliminado');
-    }
-
-    /* Navegación de meses */
-    document.getElementById('cal-prev-month').addEventListener('click', () => {
-      state.viewMonth--;
-      if (state.viewMonth < 0) {
-        state.viewMonth = 11;
-        state.viewYear--;
-      }
-      saveState();
-      renderCalendar();
-    });
-
-    document.getElementById('cal-next-month').addEventListener('click', () => {
-      state.viewMonth++;
-      if (state.viewMonth > 11) {
-        state.viewMonth = 0;
-        state.viewYear++;
-      }
-      saveState();
-      renderCalendar();
-    });
-
-    /* ============================================================
-       MODALES
-    ============================================================ */
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    document.getElementById('btn-open-settings').addEventListener('click', () => {
-      document.getElementById('setting-gcal-client-id').value = state.settings.gcalClientId || '';
-      document.getElementById('setting-gcal-api-key').value = state.settings.gcalApiKey || '';
-      document.getElementById('setting-bg-url').value = state.settings.bgUrl || '';
-      document.getElementById('setting-location').value = state.settings.location || 'Madrid';
-      openModal('modal-settings');
-    });
-
-    /* Cerrar modal al pulsar fuera */
-    ['modal-event', 'modal-schedule', 'modal-settings'].forEach(id => {
-      document.getElementById(id).addEventListener('click', (e) => {
-        if (e.target.id === id) closeModal(id);
-      });
-    });
-
-    /* ============================================================
-       CONFIGURACIÓN, APARIENCIA, JSON E IMPORTACIÓN .ICS
-    ============================================================ */
-    function saveAppearance() {
-      const bg = document.getElementById('setting-bg-url').value.trim();
-      const loc = document.getElementById('setting-location').value.trim();
-      state.settings.bgUrl = bg || DEFAULT_BG;
-      state.settings.location = loc || 'Madrid';
-      saveState();
-      applyAppearance();
-      showToast('Apariencia actualizada', 'success');
-    }
-
-    function saveGCalConfig() {
-      state.settings.gcalClientId = document.getElementById('setting-gcal-client-id').value.trim();
-      state.settings.gcalApiKey = document.getElementById('setting-gcal-api-key').value.trim();
-      saveState();
-      showToast('Claves de Google Calendar guardadas', 'success');
-    }
-
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `escritorio-jsaez-backup-${toISODate(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    document.getElementById('json-import-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          state = { ...createInitialState(), ...parsed };
-          saveState();
-          initUI();
-          showToast('Copia de seguridad importada', 'success');
-        } catch (err) {
-          showToast('Archivo JSON no válido', 'error');
+        const actions = document.createElement('div');
+        actions.className = 'widget-actions';
+        if (!w.builtin) {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'icon-btn';
+          delBtn.title = 'Eliminar cuadro';
+          delBtn.textContent = '🗑';
+          delBtn.onclick = () => deleteWidget(w.id);
+          actions.appendChild(delBtn);
         }
-      };
-      reader.readAsText(file);
-    });
+        header.appendChild(actions);
+        panel.appendChild(header);
 
-    function resetDemoData() {
-      state = createInitialState();
-      saveState();
-      initUI();
-      showToast('Datos iniciales restaurados');
-    }
+        const body = document.createElement('div');
+        body.className = 'panel-body';
+        body.style.paddingTop = '2px';
 
-    /* Importador sencillo de archivos .ics (iCalendar) */
-    document.getElementById('ics-file-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const text = reader.result || '';
-        const blocks = text.split('BEGIN:VEVENT').slice(1);
-        let imported = 0;
-
-        blocks.forEach(block => {
-          const sumMatch = block.match(/SUMMARY:(.*)/);
-          const dtMatch = block.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})(T(\d{2})(\d{2}))?/);
-          if (sumMatch && dtMatch) {
-            const title = sumMatch[1].trim().replace(/\\,/g, ',');
-            const date = `${dtMatch[1]}-${dtMatch[2]}-${dtMatch[3]}`;
-            const time = dtMatch[5] ? `${dtMatch[5]}:${dtMatch[6]}` : '';
-            const exists = state.events.some(ev => ev.date === date && ev.title === title);
-            if (!exists) {
-              state.events.push({
-                id: 'ics-' + Date.now() + '-' + imported,
-                title,
-                date,
-                time,
-                allDay: !time
-              });
-              imported++;
+        if (w.type === 'tasks') {
+          const inputRow = document.createElement('div');
+          inputRow.className = 'task-input-row';
+          const inp = document.createElement('input');
+          inp.placeholder = 'Nueva tarea...';
+          inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && inp.value.trim()) {
+              w.items.unshift({ id: 't' + Date.now(), text: inp.value.trim(), done: false });
+              saveState();
+              renderWidgets();
             }
+          });
+          inputRow.appendChild(inp);
+          body.appendChild(inputRow);
+
+          const pendingWrap = document.createElement('div');
+          pendingWrap.addEventListener('dragover', e => e.preventDefault());
+          pendingWrap.addEventListener('drop', e => {
+            e.preventDefault();
+            if (!dragPayload) return;
+            moveTask(dragPayload.widgetId, dragPayload.taskId, w.id, false);
+          });
+
+          const pending = w.items.filter(i => !i.done);
+          pending.forEach(item => pendingWrap.appendChild(createTaskEl(w, item)));
+          body.appendChild(pendingWrap);
+
+          const done = w.items.filter(i => i.done);
+          if (done.length) {
+            const dh = document.createElement('div');
+            dh.className = 'done-header';
+            dh.innerHTML = `<span>Hecho (${done.length})</span>`;
+            const clr = document.createElement('button');
+            clr.className = 'icon-btn';
+            clr.style.fontSize = '11px';
+            clr.textContent = '×';
+            clr.title = 'Limpiar completadas';
+            clr.onclick = () => {
+              w.items = w.items.filter(i => !i.done);
+              saveState();
+              renderWidgets();
+            };
+            dh.appendChild(clr);
+            body.appendChild(dh);
+
+            const doneWrap = document.createElement('div');
+            done.forEach(item => doneWrap.appendChild(createTaskEl(w, item)));
+            body.appendChild(doneWrap);
           }
-        });
+        } else if (w.type === 'note') {
+          const ta = document.createElement('textarea');
+          ta.className = 'note-area';
+          ta.placeholder = 'Escribe aquí tus notas...';
+          ta.value = w.text || '';
+          ta.addEventListener('input', () => {
+            w.text = ta.value;
+            saveState();
+          });
+          body.appendChild(ta);
+        } else if (w.type === 'links') {
+          const inputRow = document.createElement('div');
+          inputRow.className = 'task-input-row';
+          const nameInp = document.createElement('input');
+          nameInp.placeholder = 'Nombre';
+          nameInp.style.flex = '0.8';
+          const urlInp = document.createElement('input');
+          urlInp.placeholder = 'https://...';
+          const addBtn = document.createElement('button');
+          addBtn.className = 'icon-btn';
+          addBtn.textContent = '+';
+          const addLink = () => {
+            const label = nameInp.value.trim();
+            let url = urlInp.value.trim();
+            if (!label || !url) return;
+            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+            w.items.push({ id: 'l' + Date.now(), label, url });
+            saveState();
+            renderWidgets();
+          };
+          addBtn.onclick = addLink;
+          urlInp.addEventListener('keydown', e => { if (e.key === 'Enter') addLink(); });
+          inputRow.append(nameInp, urlInp, addBtn);
+          body.appendChild(inputRow);
 
+          w.items.forEach(link => {
+            const rowEl = document.createElement('div');
+            rowEl.className = 'link-item';
+            rowEl.innerHTML = `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`;
+            const del = document.createElement('button');
+            del.className = 'icon-btn';
+            del.style.fontSize = '12px';
+            del.textContent = '×';
+            del.onclick = () => {
+              w.items = w.items.filter(x => x.id !== link.id);
+              saveState();
+              renderWidgets();
+            };
+            rowEl.appendChild(del);
+            body.appendChild(rowEl);
+          });
+        }
+
+        panel.appendChild(body);
+        panel.insertAdjacentHTML('beforeend', '<div class="resize-r"></div><div class="resize-b"></div><div class="resize-br"></div>');
+        row.appendChild(panel);
+      });
+
+      applyAllSizes();
+      bindResizers();
+    }
+
+    function createTaskEl(widget, item) {
+      const el = document.createElement('div');
+      el.className = `task-item ${item.done ? 'done' : ''}`;
+      el.draggable = true;
+      el.addEventListener('dragstart', () => {
+        dragPayload = { widgetId: widget.id, taskId: item.id };
+      });
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = item.done;
+      cb.addEventListener('change', () => {
+        item.done = cb.checked;
         saveState();
-        renderCalendar();
-        renderAgenda();
-        showToast(`${imported} eventos importados desde .ics`, 'success');
+        renderWidgets();
+      });
+
+      const span = document.createElement('span');
+      span.className = 'task-text';
+      span.textContent = item.text;
+
+      const del = document.createElement('button');
+      del.className = 'task-del';
+      del.textContent = '×';
+      del.onclick = () => {
+        widget.items = widget.items.filter(i => i.id !== item.id);
+        saveState();
+        renderWidgets();
       };
-      reader.readAsText(file);
-    });
 
-    /* ============================================================
-       INTEGRACIÓN REAL CON GOOGLE CALENDAR API (OAuth 2.0)
-    ============================================================ */
-    function updateGCalUI(connected) {
-      const badge = document.getElementById('gcal-badge');
-      const pill = document.getElementById('sync-status-pill');
-      const btnSignIn = document.getElementById('btn-gcal-signin');
-      const btnSync = document.getElementById('btn-gcal-sync');
-      const btnSignOut = document.getElementById('btn-gcal-signout');
+      el.append(cb, span, del);
+      return el;
+    }
 
-      if (connected) {
-        badge.textContent = 'Conectado';
-        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium';
-        pill.classList.remove('hidden');
-        btnSignIn.classList.add('hidden');
-        btnSync.classList.remove('hidden');
-        btnSignOut.classList.remove('hidden');
-      } else {
-        badge.textContent = 'Desconectado';
-        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
-        pill.classList.add('hidden');
-        btnSignIn.classList.remove('hidden');
-        btnSync.classList.add('hidden');
-        btnSignOut.classList.add('hidden');
+    function moveTask(fromWidgetId, taskId, toWidgetId, doneState) {
+      const fromW = state.customWidgets.find(w => w.id === fromWidgetId);
+      const toW = state.customWidgets.find(w => w.id === toWidgetId);
+      if (!fromW || !toW || fromW.type !== 'tasks' || toW.type !== 'tasks') return;
+      const idx = fromW.items.findIndex(i => i.id === taskId);
+      if (idx === -1) return;
+      const [task] = fromW.items.splice(idx, 1);
+      task.done = doneState;
+      toW.items.unshift(task);
+      dragPayload = null;
+      saveState();
+      renderWidgets();
+    }
+
+    function renameWidget(id) {
+      const w = state.customWidgets.find(x => x.id === id);
+      if (!w) return;
+      const next = prompt('Nuevo nombre del cuadro:', w.title);
+      if (next && next.trim()) {
+        w.title = next.trim();
+        saveState();
+        renderWidgets();
       }
     }
 
-    function handleGCalAuth() {
-      const clientId = document.getElementById('setting-gcal-client-id').value.trim() || state.settings.gcalClientId;
-      const apiKey = document.getElementById('setting-gcal-api-key').value.trim() || state.settings.gcalApiKey;
+    function deleteWidget(id) {
+      const w = state.customWidgets.find(x => x.id === id);
+      if (!w) return;
+      if (!confirm(`¿Eliminar el cuadro "${w.title}"?`)) return;
+      state.customWidgets = state.customWidgets.filter(x => x.id !== id);
+      delete state.widgetSizes[id];
+      saveState();
+      renderWidgets();
+    }
 
-      if (!clientId || !apiKey) {
-        showToast('Introduce Client ID y API Key primero', 'error');
+    /* RESIZING */
+    function applyAllSizes() {
+      document.querySelectorAll('.panel[data-widget-id]').forEach(panel => {
+        const id = panel.dataset.widgetId;
+        const size = state.widgetSizes[id];
+        if (size) {
+          if (size.w) panel.style.width = size.w + 'px';
+          if (size.h) panel.style.height = size.h + 'px';
+        } else {
+          panel.style.width = '';
+          panel.style.height = '';
+        }
+      });
+    }
+
+    function bindResizers() {
+      document.querySelectorAll('.panel[data-widget-id]').forEach(panel => {
+        if (panel.dataset.resizeBound) return;
+        panel.dataset.resizeBound = '1';
+        const id = panel.dataset.widgetId;
+
+        const attach = (selector, dirX, dirY) => {
+          const handle = panel.querySelector(selector);
+          if (!handle) return;
+          handle.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            const startX = e.clientX;
+            const startY = e.clientY;
+            const startW = panel.getBoundingClientRect().width;
+            const startH = panel.getBoundingClientRect().height;
+            document.body.style.userSelect = 'none';
+
+            const onMove = ev => {
+              const nw = Math.max(140, Math.round(startW + (dirX ? ev.clientX - startX : 0)));
+              const nh = Math.max(90, Math.round(startH + (dirY ? ev.clientY - startY : 0)));
+              if (dirX) panel.style.width = nw + 'px';
+              if (dirY) panel.style.height = nh + 'px';
+              state.widgetSizes[id] = {
+                w: dirX ? nw : (state.widgetSizes[id]?.w || Math.round(startW)),
+                h: dirY ? nh : (state.widgetSizes[id]?.h || Math.round(startH))
+              };
+            };
+            const onUp = () => {
+              document.body.style.userSelect = '';
+              window.removeEventListener('pointermove', onMove);
+              window.removeEventListener('pointerup', onUp);
+              saveState();
+            };
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+          });
+        };
+
+        attach('.resize-r', true, false);
+        attach('.resize-b', false, true);
+        attach('.resize-br', true, true);
+      });
+    }
+
+    /* CONTEXT MENU */
+    const ctxMenu = document.getElementById('ctxMenu');
+    document.addEventListener('contextmenu', e => {
+      if (e.target.closest('input, textarea')) return;
+      e.preventDefault();
+      const panel = e.target.closest('.panel[data-widget-id]');
+      const widgetId = panel?.dataset.widgetId;
+      const customW = state.customWidgets.find(w => w.id === widgetId && !w.builtin);
+      ctxTargetWidgetId = customW ? customW.id : null;
+      document.getElementById('ctxCustomActions').style.display = customW ? 'block' : 'none';
+
+      ctxMenu.classList.add('open');
+      const mw = ctxMenu.offsetWidth || 215;
+      const mh = ctxMenu.offsetHeight || 200;
+      const x = Math.min(e.clientX, window.innerWidth - mw - 10);
+      const y = Math.min(e.clientY, window.innerHeight - mh - 10);
+      ctxMenu.style.left = Math.max(8, x) + 'px';
+      ctxMenu.style.top = Math.max(8, y) + 'px';
+    });
+
+    document.addEventListener('click', () => ctxMenu.classList.remove('open'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') ctxMenu.classList.remove('open'); });
+
+    document.getElementById('ctxAddTasks').onclick = () => {
+      const title = prompt('Nombre de la lista de tareas:', 'Nueva lista');
+      if (!title || !title.trim()) return;
+      state.customWidgets.push({ id: 'cw-' + Date.now(), type: 'tasks', title: title.trim(), items: [] });
+      saveState(); renderWidgets();
+    };
+    document.getElementById('ctxAddNote').onclick = () => {
+      const title = prompt('Nombre de la nota:', 'Nueva nota');
+      if (!title || !title.trim()) return;
+      state.customWidgets.push({ id: 'cw-' + Date.now(), type: 'note', title: title.trim(), text: '' });
+      saveState(); renderWidgets();
+    };
+    document.getElementById('ctxAddLinks').onclick = () => {
+      const title = prompt('Nombre del cuadro de enlaces:', 'Enlaces');
+      if (!title || !title.trim()) return;
+      state.customWidgets.push({ id: 'cw-' + Date.now(), type: 'links', title: title.trim(), items: [] });
+      saveState(); renderWidgets();
+    };
+    document.getElementById('ctxChangeBg').onclick = () => {
+      const url = prompt('Pega la URL de la nueva imagen de fondo:', state.bgUrl || DEFAULT_BG);
+      if (url && url.trim()) {
+        state.bgUrl = url.trim();
+        applyBackground();
+        saveState();
+      }
+    };
+    document.getElementById('ctxResetSizes').onclick = resetSizes;
+    document.getElementById('ctxRenameWidget').onclick = () => { if (ctxTargetWidgetId) renameWidget(ctxTargetWidgetId); };
+    document.getElementById('ctxDeleteWidget').onclick = () => { if (ctxTargetWidgetId) deleteWidget(ctxTargetWidgetId); };
+
+    function resetSizes() {
+      state.widgetSizes = {};
+      saveState();
+      applyAllSizes();
+    }
+
+    /* MODALS */
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.getElementById('calAddBtn').onclick = () => openNewEventModal();
+    document.getElementById('agendaAddBtn').onclick = () => openNewEventModal();
+    function openNewEventModal() {
+      document.getElementById('evTitle').value = '';
+      document.getElementById('evDate').value = selectedDateStr;
+      document.getElementById('evTime').value = '';
+      openModal('eventModal');
+    }
+    document.getElementById('saveEventBtn').onclick = () => {
+      const title = document.getElementById('evTitle').value.trim();
+      const date = document.getElementById('evDate').value;
+      const time = document.getElementById('evTime').value;
+      if (!title || !date) return;
+      state.events.push({ id: 'ev' + Date.now(), title, date, time, source: 'local' });
+      saveState();
+      closeModal('eventModal');
+      renderCalendar();
+      renderAgenda();
+    };
+
+    document.getElementById('saveSchedBtn').onclick = () => {
+      if (!editingSchedKey) return;
+      state.schedule.cells[editingSchedKey] = {
+        text: document.getElementById('schedText').value.trim(),
+        cls: document.getElementById('schedColor').value
+      };
+      saveState();
+      closeModal('schedModal');
+      renderSchedule();
+    };
+
+    document.getElementById('calPrev').onclick = () => {
+      viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+      renderCalendar();
+    };
+    document.getElementById('calNext').onclick = () => {
+      viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+      renderCalendar();
+    };
+
+    /* SETTINGS, GOOGLE CALENDAR, ICS, JSON */
+    document.getElementById('openSettingsBtn').onclick = () => {
+      document.getElementById('gcalClientId').value = state.gcalClientId || '';
+      document.getElementById('bgUrlInput').value = state.bgUrl || DEFAULT_BG;
+      openModal('settingsModal');
+    };
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      state.gcalClientId = document.getElementById('gcalClientId').value.trim();
+      const bg = document.getElementById('bgUrlInput').value.trim();
+      if (bg) state.bgUrl = bg;
+      saveState();
+      applyBackground();
+      closeModal('settingsModal');
+    };
+    document.getElementById('resetSizesBtn').onclick = resetSizes;
+
+    document.getElementById('gcalConnectBtn').onclick = () => {
+      const clientId = document.getElementById('gcalClientId').value.trim() || state.gcalClientId;
+      if (!clientId) {
+        document.getElementById('gcalStatus').textContent = 'Introduce primero tu Client ID OAuth 2.0.';
         return;
       }
-
-      saveGCalConfig();
-
-      if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
-        showToast('No se pudo cargar Google Identity Services', 'error');
+      state.gcalClientId = clientId;
+      saveState();
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        document.getElementById('gcalStatus').textContent = 'No se pudo cargar Google Identity Services.';
         return;
       }
-
-      gcalTokenClient = google.accounts.oauth2.initTokenClient({
+      const tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: clientId,
-        scope: 'https://www.googleapis.com/auth/calendar.events',
-        callback: async (tokenResponse) => {
-          if (tokenResponse.error) {
-            showToast('Error al autenticar con Google', 'error');
+        scope: 'https://www.googleapis.com/auth/calendar.readonly',
+        callback: resp => {
+          if (resp.error) {
+            document.getElementById('gcalStatus').textContent = 'Error OAuth: ' + resp.error;
             return;
           }
-          gcalAccessToken = tokenResponse.access_token;
-          updateGCalUI(true);
-          showToast('Conectado a Google Calendar', 'success');
-          await syncGoogleCalendarEvents();
+          gcalAccessToken = resp.access_token;
+          document.getElementById('gcalStatus').textContent = 'Conectado. Sincronizando eventos...';
+          syncGoogleCalendar();
         }
       });
+      tokenClient.requestAccessToken();
+    };
 
-      gcalTokenClient.requestAccessToken({ prompt: 'consent' });
-    }
+    document.getElementById('gcalSyncBtn').onclick = syncGoogleCalendar;
 
-    function handleGCalSignout() {
-      if (gcalAccessToken && typeof google !== 'undefined' && google.accounts) {
-        google.accounts.oauth2.revoke(gcalAccessToken, () => {});
+    async function syncGoogleCalendar() {
+      if (!gcalAccessToken) {
+        document.getElementById('gcalStatus').textContent = 'Pulsa primero "Conectar Google Calendar".';
+        return;
       }
-      gcalAccessToken = null;
-      updateGCalUI(false);
-      showToast('Sesión de Google Calendar cerrada');
-    }
-
-    async function syncGoogleCalendarEvents() {
-      if (!gcalAccessToken) return;
       try {
-        const timeMin = new Date(state.viewYear, state.viewMonth - 1, 1).toISOString();
-        const timeMax = new Date(state.viewYear, state.viewMonth + 2, 0).toISOString();
-        const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&singleEvents=true&orderBy=startTime`;
-
-        const res = await fetch(url, {
+        const min = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1).toISOString();
+        const max = new Date(viewDate.getFullYear(), viewDate.getMonth() + 2, 0).toISOString();
+        const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(min)}&timeMax=${encodeURIComponent(max)}&maxResults=250`, {
           headers: { Authorization: `Bearer ${gcalAccessToken}` }
         });
-        if (!res.ok) throw new Error('Error consultando Google Calendar API');
         const data = await res.json();
-
+        if (!res.ok) throw new Error(data.error?.message || 'Error HTTP ' + res.status);
+        const localOnly = state.events.filter(e => e.source !== 'gcal');
         const gcalEvents = (data.items || []).map(item => {
-          const isAllDay = Boolean(item.start && item.start.date);
-          const date = isAllDay
-            ? item.start.date
-            : item.start.dateTime.slice(0, 10);
-          const time = isAllDay
-            ? ''
-            : item.start.dateTime.slice(11, 16);
-          return {
-            id: 'gcal-' + item.id,
-            title: item.summary || '(Sin título)',
-            date,
-            time,
-            allDay: isAllDay
-          };
-        });
-
-        // Conserva eventos locales y reemplaza los de Google Calendar
-        const localOnly = state.events.filter(ev => !ev.id.startsWith('gcal-'));
+          const start = item.start?.dateTime || item.start?.date || '';
+          const date = start.slice(0, 10);
+          const time = item.start?.dateTime ? start.slice(11, 16) : '';
+          return { id: 'g_' + item.id, title: item.summary || '(Sin título)', date, time, source: 'gcal' };
+        }).filter(e => e.date);
         state.events = [...localOnly, ...gcalEvents];
         saveState();
         renderCalendar();
         renderAgenda();
-        showToast(`${gcalEvents.length} eventos sincronizados de Google Calendar`, 'success');
+        document.getElementById('gcalStatus').textContent = `Sincronizado (${gcalEvents.length} eventos de Google Calendar).`;
       } catch (err) {
-        console.error(err);
-        showToast('Error al sincronizar con Google Calendar', 'error');
+        document.getElementById('gcalStatus').textContent = 'Error al sincronizar: ' + err.message;
       }
     }
 
-    async function createEventInGoogleCalendar(ev) {
-      try {
-        const resource = {
-          summary: ev.title,
-          start: ev.allDay
-            ? { date: ev.date }
-            : { dateTime: `${ev.date}T${ev.time}:00`, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
-          end: ev.allDay
-            ? { date: ev.date }
-            : { dateTime: `${ev.date}T${ev.time}:00`, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
-        };
-
-        const res = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${gcalAccessToken}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(resource)
-        });
-        if (!res.ok) throw new Error('Error creando evento en Google Calendar');
-        showToast('Evento guardado en Google Calendar', 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('Guardado localmente, pero falló el envío a Google Calendar', 'error');
-      }
-    }
-
-    /* ============================================================
-       INICIALIZACIÓN
-    ============================================================ */
-    function initUI() {
-      applyAppearance();
-      updateClock();
+    document.getElementById('icsInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const blocks = text.split('BEGIN:VEVENT').slice(1);
+      let count = 0;
+      blocks.forEach(b => {
+        const dtMatch = b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
+        const sumMatch = b.match(/SUMMARY:(.+)/);
+        if (dtMatch && sumMatch) {
+          const date = `${dtMatch[1]}-${dtMatch[2]}-${dtMatch[3]}`;
+          const time = dtMatch[4] ? `${dtMatch[4]}:${dtMatch[5]}` : '';
+          state.events.push({ id: 'ics_' + Date.now() + '_' + count, title: sumMatch[1].trim(), date, time, source: 'ics' });
+          count++;
+        }
+      });
+      saveState();
       renderCalendar();
-      renderSchedule();
       renderAgenda();
-      renderAllTaskLists();
-      noteEl.value = state.note || '';
+      document.getElementById('gcalStatus').textContent = `Importados ${count} eventos desde .ics`;
+    });
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'escritorio-jsaez-backup.json';
+      a.click();
+    };
+    document.getElementById('importJsonBtn').onclick = () => document.getElementById('jsonFileInput').click();
+    document.getElementById('jsonFileInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const imported = JSON.parse(await file.text());
+        state = { ...structuredClone(DEFAULT_STATE), ...imported };
+        saveState();
+        applyBackground();
+        renderCalendar();
+        renderAgenda();
+        renderSchedule();
+        renderWidgets();
+        alert('Copia de seguridad restaurada.');
+      } catch {
+        alert('Archivo .json no válido.');
+      }
+    });
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      initUI();
-      setInterval(updateClock, 15000);
-    });
+    /* INIT */
+    applyBackground();
+    updateClock();
+    setInterval(updateClock, 15000);
+    renderCalendar();
+    renderAgenda();
+    renderSchedule();
+    renderWidgets();
   </script>
 </body>
 </html>
