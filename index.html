@@ -702,7 +702,7 @@
       <h3>Añadir evento</h3>
       <div class="form-group">
         <label>Título</label>
-        <input type="text" id="evTitle" placeholder="Ej. Claustro / Reunión DW2" />
+        <input type="text" id="evTitle" placeholder="Título del evento" />
       </div>
       <div class="form-group">
         <label>Fecha</label>
@@ -725,7 +725,7 @@
       <h3>Editar clase / tramo</h3>
       <div class="form-group">
         <label>Texto</label>
-        <input type="text" id="schedText" placeholder="Ej. S.I.-DW1" />
+        <input type="text" id="schedText" placeholder="Ej. Asignatura / Grupo" />
       </div>
       <div class="form-group">
         <label>Color</label>
@@ -827,77 +827,16 @@
       defaultWidgetSizes: null,
       defaultWidgetPositions: null,
       defaultLayoutSavedAt: null,
-      events: [
-        { id: 'ev1', date: '2026-12-26', time: '', title: '¡Feliz cumpleaños!', source: 'local' },
-        { id: 'ev2', date: '2026-12-03', time: '', title: 'DW2A Práctica', source: 'local' },
-        { id: 'ev3', date: '2026-12-07', time: '', title: 'No lectivo', source: 'local' },
-        { id: 'ev4', date: '2026-12-08', time: '', title: 'No lectivo', source: 'local' },
-        { id: 'ev5', date: '2026-12-09', time: '', title: 'Claustro', source: 'local' },
-        { id: 'ev6', date: '2026-12-10', time: '', title: 'DW1/DW2', source: 'local' },
-        { id: 'ev7', date: '2026-12-11', time: '', title: 'DW2A Entrega', source: 'local' },
-        { id: 'ev8', date: '2026-12-15', time: '', title: 'Eval. DW', source: 'local' },
-        { id: 'ev9', date: '2026-12-17', time: '', title: 'Reunión FFE', source: 'local' },
-        { id: 'ev10', date: '2026-12-18', time: '', title: 'DW2A Revisión', source: 'local' },
-        { id: 'ev11', date: '2026-12-21', time: '', title: 'Cierre RA', source: 'local' },
-        { id: 'ev12', date: '2026-12-22', time: '', title: 'ASOR / DW', source: 'local' }
-      ],
+      events: [],
       schedule: {
         times: ['08:20','09:15','10:10','11:05','11:30','12:25','13:20','14:15'],
-        cells: {
-          '0-4': { text: 'D.I.-DW2', cls: 'c-di' },
-          '1-4': { text: 'D.I.-DW2', cls: 'c-di' },
-          '2-0': { text: 'S.I.-DW1', cls: 'c-si' },
-          '2-1': { text: 'FFE-DW1', cls: 'c-ffe' },
-          '2-2': { text: 'ASOR-SR2', cls: 'c-asor' },
-          '2-3': { text: '—AC—', cls: 'c-ac' },
-          '2-4': { text: 'S.I.-DW1', cls: 'c-si' },
-          '4-0': { text: 'S.I.-DW1', cls: 'c-si' },
-          '4-1': { text: 'S.I.-DW1', cls: 'c-si' },
-          '4-2': { text: 'FFE-DW2', cls: 'c-ffe' },
-          '4-3': { text: 'S.I.-DW1', cls: 'c-si' },
-          '4-4': { text: 'FFE-DW2', cls: 'c-ffe' },
-          '5-0': { text: 'D.I.-DW2', cls: 'c-di' },
-          '5-1': { text: 'FFE-DW1', cls: 'c-ffe' },
-          '5-2': { text: 'FFE-DW1', cls: 'c-ffe' },
-          '5-3': { text: 'ASOR-SR2', cls: 'c-asor' },
-          '5-4': { text: 'FFE-DW2', cls: 'c-ffe' },
-          '6-0': { text: 'PIM', cls: 'c-pim' },
-          '6-1': { text: 'ASOR-SR2', cls: 'c-asor' },
-          '6-2': { text: 'S.I.-DW1', cls: 'c-si' },
-          '6-3': { text: 'PIM', cls: 'c-pim' },
-          '6-4': { text: 'D.I.-DW2', cls: 'c-di' },
-          '7-0': { text: 'TUT-DW2', cls: 'c-white' },
-          '7-2': { text: 'REU-Dp', cls: 'c-white' },
-          '7-3': { text: 'REU-EE', cls: 'c-white' }
-        }
+        cells: {}
       },
       customWidgets: [
-        {
-          id: 'clases', type: 'tasks', title: 'Clases', builtin: true,
-          items: [
-            { id: 't1', text: "Docker Engine Pr's", done: false },
-            { id: 't2', text: 'Corregir cuadernos DW2A', done: true },
-            { id: 't3', text: 'Enunciado Sitch -> Figma', done: true }
-          ]
-        },
-        {
-          id: 'ffe', type: 'tasks', title: 'FFE', builtin: true,
-          items: [
-            { id: 't4', text: 'GMV Convenio', done: false },
-            { id: 't5', text: 'CVs Hispa SW- Envia Guadalupe', done: false },
-            { id: 't6', text: 'CVs a Arexdata', done: true }
-          ]
-        },
-        {
-          id: 'tramites', type: 'tasks', title: 'Tramites', builtin: true,
-          items: [
-            { id: 't7', text: 'Muriel 16.Santi 15. Chen 17. Thiago16.', done: false },
-            { id: 't8', text: 'Informe Conchi', done: false },
-            { id: 't9', text: 'Informe Socorro', done: false },
-            { id: 't10', text: "Hoja Cloud RA's Dw2A", done: true }
-          ]
-        },
-        { id: 'mynote', type: 'note', title: 'My note', builtin: true, text: '' }
+        { id: 'lista-1', type: 'tasks', title: 'Tareas 1', builtin: true, items: [] },
+        { id: 'lista-2', type: 'tasks', title: 'Tareas 2', builtin: true, items: [] },
+        { id: 'lista-3', type: 'tasks', title: 'Tareas 3', builtin: true, items: [] },
+        { id: 'mynote', type: 'note', title: 'Notas', builtin: true, text: '' }
       ]
     };
 
