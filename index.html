@@ -6,6 +6,9 @@
   <title>Escritorio - J. Sáez</title>
   <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23b9d7ea'/%3E%3Cstop offset='54%25' stop-color='%23c8dfee'/%3E%3Cstop offset='55%25' stop-color='%235280a9'/%3E%3Cstop offset='100%25' stop-color='%233d6a94'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='12' fill='url(%23g)'/%3E%3Ctext x='32' y='30' text-anchor='middle' font-family='Georgia, serif' font-size='19' font-weight='bold' fill='%23000000'%3EH%26amp%3BT%3C/text%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Arial, sans-serif' font-size='10.5' fill='%23111111'%3EJ. S%C3%A1ez%3C/text%3E%3C/svg%3E" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Firebase SDK (compat) para sincronización en tiempo real -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --panel-bg: rgba(235, 246, 250, 0.86);
@@ -59,12 +62,12 @@
     }
     .auth-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 380px;
       background: rgba(235, 246, 250, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 14px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      padding: 28px 26px;
+      padding: 26px 24px;
       text-align: center;
     }
     .auth-logo {
@@ -86,9 +89,30 @@
       color: var(--muted);
       line-height: 1.45;
     }
+    .auth-pin-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .auth-pin-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #bcd0da;
+      border-radius: 8px;
+      font-size: 18px;
+      letter-spacing: 0.25em;
+      text-align: center;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .auth-pin-input:focus {
+      border-color: #2c6487;
+      box-shadow: 0 0 0 2px rgba(44, 100, 135, 0.18);
+    }
     .auth-field {
       text-align: left;
-      margin-bottom: 14px;
+      margin: 10px 0;
     }
     .auth-field label {
       display: block;
@@ -99,10 +123,10 @@
     }
     .auth-field input {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border: 1px solid #bcd0da;
       border-radius: 7px;
-      font-size: 13px;
+      font-size: 12.5px;
       background: #fff;
       color: var(--text);
     }
@@ -124,6 +148,42 @@
     }
     .auth-btn:hover {
       background: #214e6b;
+    }
+    .auth-btn.secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #c3d5de;
+    }
+    .auth-btn.secondary:hover {
+      background: #f0f6fa;
+    }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.12);
+    }
+    .auth-details {
+      text-align: left;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .auth-details summary {
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
     }
     .auth-status {
       margin-top: 12px;
@@ -287,6 +347,33 @@
     .link-item a { color: #1f5478; text-decoration: none; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .link-item a:hover { text-decoration: underline; }
 
+    /* Sync indicator badge */
+    .sync-badge {
+      position: fixed;
+      right: 64px;
+      bottom: 22px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(235, 246, 250, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: var(--shadow);
+      font-size: 11px;
+      font-weight: 600;
+      color: #2c6487;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 90;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2e9e5b;
+    }
+    .sync-badge.saving .sync-dot { background: #e09f2d; }
+    .sync-badge.error .sync-dot { background: var(--accent); }
+
     /* Floating Settings Button */
     .fab-settings {
       position: fixed; right: 16px; bottom: 16px; width: 40px; height: 40px;
@@ -330,23 +417,43 @@
 </head>
 <body>
 
-  <!-- Login / Validation Gate -->
+  <!-- Login / Validation Gate (PIN or Google) -->
   <div id="authGate">
     <div class="auth-card">
       <img class="auth-logo" alt="H & T - J. Sáez" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23b9d7ea'/%3E%3Cstop offset='54%25' stop-color='%23c8dfee'/%3E%3Cstop offset='55%25' stop-color='%235280a9'/%3E%3Cstop offset='100%25' stop-color='%233d6a94'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='12' fill='url(%23g)'/%3E%3Ctext x='32' y='30' text-anchor='middle' font-family='Georgia, serif' font-size='19' font-weight='bold' fill='%23000000'%3EH%26amp%3BT%3C/text%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Arial, sans-serif' font-size='10.5' fill='%23111111'%3EJ. S%C3%A1ez%3C/text%3E%3C/svg%3E" />
       <h2>Escritorio - J. Sáez</h2>
-      <p>Valídate con tu cuenta de Google para abrir el escritorio y sincronizar tu calendario.</p>
-      <div class="auth-field" id="authClientWrap">
-        <label for="authClientId">Client ID de Google OAuth 2.0</label>
-        <input type="text" id="authClientId" placeholder="xxxx.apps.googleusercontent.com" />
+      <p>Entra con tu PIN o valídate con tu cuenta de Gmail.</p>
+
+      <div class="auth-pin-row">
+        <input type="password" inputmode="numeric" maxlength="8" id="authPinInput" class="auth-pin-input" placeholder="PIN" aria-label="PIN de acceso" />
       </div>
-      <button class="auth-btn" id="authLoginBtn">Validar con Google</button>
+      <button class="auth-btn" id="authPinBtn">Entrar con PIN</button>
+
+      <div class="auth-divider">o bien</div>
+
+      <button class="auth-btn secondary" id="authLoginBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        Entrar con Gmail
+      </button>
+
+      <details class="auth-details" id="authClientDetails">
+        <summary>Configurar Client ID de Google</summary>
+        <div class="auth-field">
+          <label for="authClientId">Client ID de Google OAuth 2.0</label>
+          <input type="text" id="authClientId" placeholder="xxxx.apps.googleusercontent.com" />
+        </div>
+      </details>
+
       <div class="auth-status" id="authStatus"></div>
     </div>
   </div>
 
   <div class="desktop locked" id="desktop">
-    <!-- Left Column: Calendar + Schedule -->
     <div class="col-left">
       <div class="panel" id="widget-calendar" data-widget-id="calendar">
         <div class="cal-layout">
@@ -366,7 +473,7 @@
             </div>
           </div>
           <div class="cal-side">
-            <div class="cal-side-date" id="calSideDate">26. 12. 2026</div>
+            <div class="cal-side-date" id="calSideDate">27. 12. 2026</div>
             <div id="calSideEvents"></div>
           </div>
         </div>
@@ -381,7 +488,6 @@
       </div>
     </div>
 
-    <!-- Middle Column: Clock + Agenda -->
     <div class="col-mid">
       <div class="panel" id="widget-clock" data-widget-id="clock">
         <div class="panel-body">
@@ -396,10 +502,10 @@
         <div class="panel-body">
           <div class="agenda-head">
             <div class="agenda-title-wrap">
-              <div class="agenda-badge"><span>Hoy</span><span id="agendaBadgeDay">26</span></div>
+              <div class="agenda-badge"><span>Hoy</span><span id="agendaBadgeDay">27</span></div>
               <div>
                 <div style="font-size:14px;font-weight:600;">Agenda</div>
-                <div id="agendaDateSub" style="font-size:10.5px;color:var(--muted);">Sáb, 26 dic</div>
+                <div id="agendaDateSub" style="font-size:10.5px;color:var(--muted);">Dom, 27 dic</div>
               </div>
             </div>
             <button class="agenda-add" id="agendaAddBtn" title="Añadir evento">+</button>
@@ -410,8 +516,13 @@
       </div>
     </div>
 
-    <!-- Task Lists, Note & Custom Dynamic Widgets -->
     <div class="widget-row" id="widgetRow"></div>
+  </div>
+
+  <!-- Firebase Sync Indicator -->
+  <div class="sync-badge" id="syncBadge" title="Estado de sincronización con Firebase">
+    <span class="sync-dot"></span>
+    <span id="syncText">Conectando...</span>
   </div>
 
   <!-- Settings FAB -->
@@ -489,8 +600,19 @@
       <h3>Ajustes del escritorio</h3>
 
       <div class="form-group">
-        <label>Cuenta de Google conectada</label>
+        <label>Sesión activa</label>
         <div class="status-text" id="userSessionLabel" style="font-weight:600;color:var(--text);">No validado</div>
+      </div>
+
+      <div class="form-group">
+        <label>Estado de Firebase (nube)</label>
+        <div class="status-text" id="firebaseStatus">Conectando a Firestore...</div>
+      </div>
+
+      <div class="form-group">
+        <label>PIN de acceso rápido</label>
+        <input type="password" inputmode="numeric" maxlength="8" id="accessPinInput" placeholder="Ej. 1234" />
+        <div class="status-text">Por defecto es <strong>1234</strong>. Se sincroniza también en Firebase.</div>
       </div>
 
       <div class="form-group">
@@ -499,8 +621,8 @@
         <div class="status-text" id="gcalStatus">Sin conectar a Google Calendar.</div>
       </div>
       <div class="btn-row" style="justify-content:flex-start;">
-        <button class="btn btn-primary" id="gcalSyncBtn">Sincronizar Calendar</button>
-        <button class="btn btn-danger" id="logoutBtn">Cerrar sesión</button>
+        <button class="btn btn-primary" id="gcalConnectBtn">Conectar / Sincronizar Gmail</button>
+        <button class="btn btn-danger" id="logoutBtn">Bloquear / Cerrar sesión</button>
       </div>
 
       <hr class="section-divider" />
@@ -534,8 +656,21 @@
   </div>
 
   <script>
-    // OPCIONAL: Pega aquí tu Client ID si no quieres escribirlo la primera vez
+    // Configuración de Firebase (Escritorio-jS)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAusYe9qXfMJPOZujaVFSSAH5k-xC4qI8M",
+      authDomain: "escritorio-js-519017.firebaseapp.com",
+      projectId: "escritorio-js-519017",
+      storageBucket: "escritorio-js-519017.firebasestorage.app",
+      messagingSenderId: "801979004369",
+      appId: "1:801979004369:web:cc50e938e8cc99624b1cf0",
+      measurementId: "G-VBPH5QCKWP"
+    };
+
+    // OPCIONAL: Pega aquí tu Client ID de Google OAuth 2.0 si no quieres escribirlo la primera vez
     const DEFAULT_CLIENT_ID = '';
+    // PIN por defecto (puedes cambiarlo desde Ajustes)
+    const DEFAULT_PIN = '1234';
 
     const STORAGE_KEY = 'jsaez_desktop_v2';
     const SESSION_KEY = 'jsaez_google_session';
@@ -545,6 +680,7 @@
     const DEFAULT_STATE = {
       bgUrl: DEFAULT_BG,
       gcalClientId: DEFAULT_CLIENT_ID,
+      accessPin: DEFAULT_PIN,
       widgetSizes: {},
       events: [
         { id: 'ev1', date: '2026-12-26', time: '', title: '¡Feliz cumpleaños!', source: 'local' },
@@ -627,7 +763,88 @@
     let ctxTargetWidgetId = null;
     let dragPayload = null;
     let gcalAccessToken = null;
-    let currentUserEmail = null;
+    let currentUserLabel = null;
+
+    // Firebase Firestore state
+    let db = null;
+    let docRef = null;
+    let saveTimer = null;
+    let lastLocalSaveTs = 0;
+
+    function setSyncStatus(mode, text) {
+      const badge = document.getElementById('syncBadge');
+      const syncText = document.getElementById('syncText');
+      const fbStatus = document.getElementById('firebaseStatus');
+      if (badge) {
+        badge.classList.remove('saving', 'error');
+        if (mode === 'saving') badge.classList.add('saving');
+        if (mode === 'error') badge.classList.add('error');
+      }
+      if (syncText) syncText.textContent = text;
+      if (fbStatus) fbStatus.textContent = text;
+    }
+
+    function initFirebaseSync() {
+      if (!window.firebase || !firebase.firestore) {
+        setSyncStatus('error', 'Sin conexión a Firebase');
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        docRef = db.collection('escritorio').doc('estado_principal');
+
+        // Escucha en tiempo real de cambios desde otros navegadores/dispositivos
+        docRef.onSnapshot(snap => {
+          if (!snap.exists) {
+            setSyncStatus('saving', 'Inicializando nube...');
+            pushToFirestore();
+            return;
+          }
+          const remote = snap.data();
+          if (!remote || !remote.payload) return;
+          // Evitar sobrescribir mientras el usuario está escribiendo localmente
+          if (remote.updatedAt && remote.updatedAt <= lastLocalSaveTs) {
+            setSyncStatus('ok', 'Sincronizado');
+            return;
+          }
+          try {
+            const parsed = JSON.parse(remote.payload);
+            const activeTag = document.activeElement?.tagName;
+            const isTypingNote = activeTag === 'TEXTAREA' && document.activeElement.classList.contains('note-area');
+            state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            applyBackground();
+            renderCalendar();
+            renderAgenda();
+            renderSchedule();
+            if (!isTypingNote) renderWidgets();
+            setSyncStatus('ok', 'Sincronizado');
+          } catch (err) {
+            setSyncStatus('error', 'Error leyendo datos de la nube');
+          }
+        }, err => {
+          setSyncStatus('error', 'Error Firebase: ' + (err.code || err.message));
+        });
+      } catch (err) {
+        setSyncStatus('error', 'Error iniciando Firebase');
+      }
+    }
+
+    function pushToFirestore() {
+      if (!docRef) return;
+      const now = Date.now();
+      lastLocalSaveTs = now;
+      setSyncStatus('saving', 'Guardando en la nube...');
+      docRef.set({
+        payload: JSON.stringify(state),
+        updatedAt: now
+      }).then(() => {
+        setSyncStatus('ok', 'Sincronizado');
+      }).catch(err => {
+        setSyncStatus('error', 'Error guardando: ' + (err.code || err.message));
+      });
+    }
 
     function loadState() {
       try {
@@ -641,10 +858,15 @@
     }
 
     function saveState() {
+      lastLocalSaveTs = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (docRef) {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(pushToFirestore, 450);
+      }
     }
 
-    /* AUTHENTICATION GATE */
+    /* AUTHENTICATION GATE (PIN OR GOOGLE) */
     function initAuthGate() {
       const savedClientId = state.gcalClientId || DEFAULT_CLIENT_ID;
       document.getElementById('authClientId').value = savedClientId;
@@ -653,44 +875,85 @@
         const rawSession = sessionStorage.getItem(SESSION_KEY);
         if (rawSession) {
           const sess = JSON.parse(rawSession);
-          if (sess && sess.accessToken && Date.now() < sess.expiresAt) {
-            gcalAccessToken = sess.accessToken;
-            currentUserEmail = sess.email || 'Usuario de Google';
-            unlockDesktop();
-            syncGoogleCalendar();
-            return;
+          if (sess && Date.now() < sess.expiresAt) {
+            if (sess.mode === 'pin') {
+              currentUserLabel = 'Acceso por PIN';
+              unlockDesktop();
+              return;
+            }
+            if (sess.mode === 'google' && sess.accessToken) {
+              gcalAccessToken = sess.accessToken;
+              currentUserLabel = sess.email || 'Cuenta de Google validada';
+              unlockDesktop();
+              syncGoogleCalendar();
+              return;
+            }
           }
         }
       } catch {}
 
       document.getElementById('authGate').classList.remove('hidden');
       document.getElementById('desktop').classList.add('locked');
+      setTimeout(() => document.getElementById('authPinInput').focus(), 100);
     }
 
     function unlockDesktop() {
       document.getElementById('authGate').classList.add('hidden');
       document.getElementById('desktop').classList.remove('locked');
-      document.getElementById('userSessionLabel').textContent = currentUserEmail || 'Sesión validada';
+      document.getElementById('userSessionLabel').textContent = currentUserLabel || 'Sesión validada';
     }
 
     function logoutDesktop() {
+      const prevToken = gcalAccessToken;
       gcalAccessToken = null;
-      currentUserEmail = null;
+      currentUserLabel = null;
       sessionStorage.removeItem(SESSION_KEY);
-      if (window.google && google.accounts && google.accounts.oauth2) {
-        try { google.accounts.oauth2.revoke(gcalAccessToken); } catch {}
+      if (prevToken && window.google && google.accounts && google.accounts.oauth2) {
+        try { google.accounts.oauth2.revoke(prevToken); } catch {}
       }
       closeModal('settingsModal');
+      document.getElementById('authPinInput').value = '';
       document.getElementById('authStatus').textContent = 'Sesión cerrada.';
       document.getElementById('authGate').classList.remove('hidden');
       document.getElementById('desktop').classList.add('locked');
     }
 
-    document.getElementById('authLoginBtn').onclick = () => {
-      const clientId = document.getElementById('authClientId').value.trim() || state.gcalClientId || DEFAULT_CLIENT_ID;
+    function tryPinLogin() {
+      const entered = document.getElementById('authPinInput').value.trim();
+      const expected = String(state.accessPin || DEFAULT_PIN);
       const statusEl = document.getElementById('authStatus');
+      if (!entered) {
+        statusEl.textContent = 'Introduce tu PIN.';
+        return;
+      }
+      if (entered !== expected) {
+        statusEl.textContent = 'PIN incorrecto. Inténtalo de nuevo.';
+        document.getElementById('authPinInput').select();
+        return;
+      }
+      currentUserLabel = 'Acceso por PIN';
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        mode: 'pin',
+        expiresAt: Date.now() + 12 * 60 * 60 * 1000
+      }));
+      statusEl.textContent = '';
+      unlockDesktop();
+    }
+
+    document.getElementById('authPinBtn').onclick = tryPinLogin;
+    document.getElementById('authPinInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') tryPinLogin();
+    });
+
+    function startGoogleOAuth(fromGate) {
+      const gateClientId = document.getElementById('authClientId').value.trim();
+      const settingsClientId = document.getElementById('gcalClientId').value.trim();
+      const clientId = (fromGate ? gateClientId : settingsClientId) || state.gcalClientId || DEFAULT_CLIENT_ID;
+      const statusEl = document.getElementById(fromGate ? 'authStatus' : 'gcalStatus');
+
       if (!clientId) {
-        statusEl.textContent = 'Introduce tu Client ID de Google OAuth 2.0.';
+        if (fromGate) document.getElementById('authClientDetails').open = true;
+        statusEl.textContent = 'Introduce primero tu Client ID de Google OAuth 2.0.';
         return;
       }
       state.gcalClientId = clientId;
@@ -721,11 +984,12 @@
               if (uData.email) email = uData.email;
             }
           } catch {}
-          currentUserEmail = email;
+          currentUserLabel = email;
           const expiresInMs = (Number(resp.expires_in) || 3500) * 1000;
           sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+            mode: 'google',
             accessToken: gcalAccessToken,
-            email: currentUserEmail,
+            email: currentUserLabel,
             expiresAt: Date.now() + expiresInMs
           }));
           statusEl.textContent = '';
@@ -734,8 +998,9 @@
         }
       });
       tokenClient.requestAccessToken();
-    };
+    }
 
+    document.getElementById('authLoginBtn').onclick = () => startGoogleOAuth(true);
     document.getElementById('logoutBtn').onclick = logoutDesktop;
 
     function applyBackground() {
@@ -1211,22 +1476,31 @@
     /* SETTINGS & GOOGLE CALENDAR */
     document.getElementById('openSettingsBtn').onclick = () => {
       document.getElementById('gcalClientId').value = state.gcalClientId || '';
+      document.getElementById('accessPinInput').value = state.accessPin || DEFAULT_PIN;
       document.getElementById('bgUrlInput').value = state.bgUrl || DEFAULT_BG;
-      document.getElementById('userSessionLabel').textContent = currentUserEmail || 'No validado';
+      document.getElementById('userSessionLabel').textContent = currentUserLabel || 'No validado';
       openModal('settingsModal');
     };
     document.getElementById('saveSettingsBtn').onclick = () => {
       state.gcalClientId = document.getElementById('gcalClientId').value.trim();
+      const newPin = document.getElementById('accessPinInput').value.trim();
+      if (newPin) state.accessPin = newPin;
       const bg = document.getElementById('bgUrlInput').value.trim();
       if (bg) state.bgUrl = bg;
       saveState(); applyBackground(); closeModal('settingsModal');
     };
     document.getElementById('resetSizesBtn').onclick = resetSizes;
-    document.getElementById('gcalSyncBtn').onclick = syncGoogleCalendar;
+    document.getElementById('gcalConnectBtn').onclick = () => {
+      if (gcalAccessToken) {
+        syncGoogleCalendar();
+      } else {
+        startGoogleOAuth(false);
+      }
+    };
 
     async function syncGoogleCalendar() {
       if (!gcalAccessToken) {
-        document.getElementById('gcalStatus').textContent = 'Debes validar tu sesión con Google primero.';
+        document.getElementById('gcalStatus').textContent = 'Debes validar tu sesión con Gmail primero.';
         return;
       }
       try {
@@ -1304,6 +1578,7 @@
     renderAgenda();
     renderSchedule();
     renderWidgets();
+    initFirebaseSync();
     initAuthGate();
   </script>
 </body>
