@@ -175,7 +175,7 @@
     /* Calendar Panel */
     #widget-calendar { width: 440px; height: 360px; }
     .cal-layout { display: flex; height: 100%; }
-    .cal-main { flex: 1.55; padding: 10px 10px 8px; display: flex; flex-direction: column; min-width: 0; overflow: auto; }
+    .cal-main { flex: 1; padding: 10px 10px 8px; display: flex; flex-direction: column; min-width: 0; overflow: auto; }
     .cal-side {
       flex: 0.95;
       background: rgba(208, 223, 232, 0.72);
@@ -363,10 +363,7 @@
               <button class="icon-btn" id="calAddBtn" title="Nuevo evento">+</button>
             </div>
           </div>
-          <div class="cal-side">
-            <div class="cal-side-date" id="calSideDate">27. 12. 2026</div>
-            <div id="calSideEvents"></div>
-          </div>
+
         </div>
         <div class="resize-r"></div><div class="resize-b"></div><div class="resize-br"></div>
       </div>
@@ -924,36 +921,6 @@
         grid.appendChild(cell);
       }
 
-      const selDate = new Date(selectedDateStr + 'T12:00:00');
-      document.getElementById('calSideDate').textContent = `${String(selDate.getDate()).padStart(2,'0')}. ${String(selDate.getMonth()+1).padStart(2,'0')}. ${selDate.getFullYear()}`;
-
-      const sideEvs = document.getElementById('calSideEvents');
-      sideEvs.innerHTML = '';
-      const selectedEvents = state.events.filter(e => e.date === selectedDateStr);
-      if (!selectedEvents.length) {
-        sideEvs.innerHTML = '<div style="font-size:12px;color:var(--muted);">Sin eventos</div>';
-      } else {
-        selectedEvents.forEach(ev => {
-          const box = document.createElement('div');
-          box.className = 'cal-side-event';
-          box.innerHTML = `<div>${escapeHtml(ev.title)}</div><small>${ev.time || 'Todo el día'}</small>`;
-          if (ev.source !== 'gcal') {
-            const del = document.createElement('button');
-            del.className = 'task-del';
-            del.style.opacity = '1';
-            del.style.float = 'right';
-            del.textContent = '×';
-            del.onclick = () => {
-              state.events = state.events.filter(x => x.id !== ev.id);
-              saveState();
-              renderCalendar();
-              renderAgenda();
-            };
-            box.prepend(del);
-          }
-          sideEvs.appendChild(box);
-        });
-      }
     }
 
     /* AGENDA */
@@ -972,7 +939,21 @@
       evs.forEach(ev => {
         const row = document.createElement('div');
         row.className = 'agenda-item';
-        row.innerHTML = `<div class="agenda-item-time">${ev.time || 'Día'}</div><div><strong>${escapeHtml(ev.title)}</strong></div>`;
+        row.innerHTML = `<div class="agenda-item-time">${ev.time || 'Día'}</div><div style="flex:1;"><strong>${escapeHtml(ev.title)}</strong></div>`;
+        if (ev.source !== 'gcal') {
+          const del = document.createElement('button');
+          del.className = 'task-del';
+          del.style.opacity = '1';
+          del.textContent = '×';
+          del.title = 'Eliminar evento';
+          del.onclick = () => {
+            state.events = state.events.filter(x => x.id !== ev.id);
+            saveState();
+            renderCalendar();
+            renderAgenda();
+          };
+          row.appendChild(del);
+        }
         list.appendChild(row);
       });
     }
