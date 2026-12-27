@@ -774,8 +774,13 @@
       <hr class="section-divider" />
 
       <div class="form-group">
-        <label>URL de imagen de fondo</label>
+        <label>Imagen de fondo (URL o archivo del equipo)</label>
         <input type="url" id="bgUrlInput" placeholder="https://..." />
+        <div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;">
+          <input type="file" id="bgFileInput" accept="image/*" style="flex:1;min-width:0;" />
+          <button type="button" class="btn btn-soft" id="bgResetBtn" title="Volver al fondo por defecto">Fondo original</button>
+        </div>
+        <div class="status-text" id="bgFileStatus">Si subes un archivo, se optimiza automáticamente para sincronizarse en la nube.</div>
       </div>
 
       <hr class="section-divider" />
@@ -1678,8 +1683,12 @@
       if (title?.trim()) { state.customWidgets.push({ id: 'cw-' + Date.now(), type: 'links', title: title.trim(), items: [] }); saveState(); renderWidgets(); }
     };
     document.getElementById('ctxChangeBg').onclick = () => {
-      const url = prompt('Pega la URL de la nueva imagen de fondo:', state.bgUrl || DEFAULT_BG);
-      if (url?.trim()) { state.bgUrl = url.trim(); applyBackground(); saveState(); }
+      document.getElementById('bgUrlInput').value = (state.bgUrl && !state.bgUrl.startsWith('data:')) ? state.bgUrl : '';
+      document.getElementById('bgFileStatus').textContent = state.bgUrl?.startsWith('data:')
+        ? 'Actualmente usas una imagen subida desde tu equipo.'
+        : 'Si subes un archivo, se optimiza automáticamente para sincronizarse en la nube.';
+      document.getElementById('userSessionLabel').textContent = currentUserEmail || 'No validado';
+      openModal('settingsModal');
     };
     document.getElementById('ctxResetSizes').onclick = resetSizes;
     document.getElementById('ctxRenameWidget').onclick = () => { if (ctxTargetWidgetId) renameWidget(ctxTargetWidgetId); };
@@ -1717,10 +1726,76 @@
 
     /* SETTINGS & GOOGLE CALENDAR */
     document.getElementById('openSettingsBtn').onclick = () => {
-      document.getElementById('bgUrlInput').value = state.bgUrl || DEFAULT_BG;
+      document.getElementById('bgUrlInput').value = (state.bgUrl && !state.bgUrl.startsWith('data:')) ? state.bgUrl : '';
+      document.getElementById('bgFileStatus').textContent = state.bgUrl?.startsWith('data:')
+        ? 'Actualmente usas una imagen subida desde tu equipo.'
+        : 'Si subes un archivo, se optimiza automáticamente para sincronizarse en la nube.';
       document.getElementById('userSessionLabel').textContent = currentUserEmail || 'No validado';
       openModal('settingsModal');
     };
+    document.getElementById('bgResetBtn').onclick = () => {
+      state.bgUrl = DEFAULT_BG;
+      document.getElementById('bgUrlInput').value = DEFAULT_BG;
+      document.getElementById('bgFileInput').value = '';
+      document.getElementById('bgFileStatus').textContent = 'Fondo restablecido al original.';
+      applyBackground();
+      saveState();
+    };
+
+    document.getElementById('bgFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('bgFileStatus');
+      if (!file.type.startsWith('image/')) {
+        statusEl.textContent = 'El archivo seleccionado no es una imagen.';
+        return;
+      }
+      statusEl.textContent = 'Optimizando imagen...';
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          let quality = 0.78;
+          let dataUrl = canvas.toDataURL('image/jpeg', quality);
+          // Keep well under Firestore 1 MiB document limit
+          while (dataUrl.length > 650000 && quality > 0.35) {
+            quality -= 0.1;
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
+          }
+          if (dataUrl.length > 750000) {
+            const scale = 0.7;
+            canvas.width = Math.round(w * scale);
+            canvas.height = Math.round(h * scale);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+          }
+
+          state.bgUrl = dataUrl;
+          document.getElementById('bgUrlInput').value = '';
+          applyBackground();
+          saveState();
+          statusEl.textContent = `Imagen cargada y guardada (~${Math.round(dataUrl.length * 0.75 / 1024)} KB).`;
+        };
+        img.onerror = () => { statusEl.textContent = 'No se pudo leer la imagen seleccionada.'; };
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => { statusEl.textContent = 'Error al abrir el archivo.'; };
+      reader.readAsDataURL(file);
+    });
+
     document.getElementById('saveSettingsBtn').onclick = () => {
       const bg = document.getElementById('bgUrlInput').value.trim();
       if (bg) state.bgUrl = bg;
