@@ -774,23 +774,13 @@
       <hr class="section-divider" />
 
       <div class="form-group">
-        <label>Importar eventos desde archivo .ics</label>
-        <input type="file" id="icsInput" accept=".ics" />
-      </div>
-
-      <div class="form-group">
         <label>URL de imagen de fondo</label>
         <input type="url" id="bgUrlInput" placeholder="https://..." />
       </div>
 
       <hr class="section-divider" />
 
-      <div class="btn-row" style="justify-content:space-between;">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-soft" id="exportJsonBtn">Exportar .json</button>
-          <button class="btn btn-soft" id="importJsonBtn">Importar .json</button>
-          <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
-        </div>
+      <div class="btn-row" style="justify-content:flex-start;">
         <button class="btn btn-danger" id="resetSizesBtn">Restablecer tamaños y posiciones</button>
       </div>
 
@@ -1779,44 +1769,6 @@
         document.getElementById('gcalStatus').textContent = 'Error al sincronizar: ' + err.message;
       }
     }
-
-    document.getElementById('icsInput').addEventListener('change', async e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const text = await file.text();
-      let count = 0;
-      text.split('BEGIN:VEVENT').slice(1).forEach(b => {
-        const dtMatch = b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
-        const sumMatch = b.match(/SUMMARY:(.+)/);
-        if (dtMatch && sumMatch) {
-          state.events.push({ id: 'ics_' + Date.now() + '_' + count, title: sumMatch[1].trim(), date: `${dtMatch[1]}-${dtMatch[2]}-${dtMatch[3]}`, time: dtMatch[4] ? `${dtMatch[4]}:${dtMatch[5]}` : '', source: 'ics' });
-          count++;
-        }
-      });
-      saveState(); renderCalendar(); renderAgenda();
-      renderUpcoming();
-      document.getElementById('gcalStatus').textContent = `Importados ${count} eventos desde .ics`;
-    });
-
-    document.getElementById('exportJsonBtn').onclick = () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = 'escritorio-jsaez-backup.json';
-      a.click();
-    };
-    document.getElementById('importJsonBtn').onclick = () => document.getElementById('jsonFileInput').click();
-    document.getElementById('jsonFileInput').addEventListener('change', async e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(await file.text()) };
-        saveState(); applyBackground(); renderCalendar(); renderAgenda();
-      renderUpcoming(); renderSchedule(); renderWidgets();
-        alert('Copia de seguridad restaurada.');
-      } catch {
-        alert('Archivo .json no válido.');
-      }
-    });
 
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
