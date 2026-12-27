@@ -785,8 +785,13 @@
 
       <hr class="section-divider" />
 
-      <div class="btn-row" style="justify-content:flex-start;">
-        <button class="btn btn-danger" id="resetSizesBtn">Restablecer tamaños y posiciones</button>
+      <div class="form-group">
+        <label>Disposición de escritorio</label>
+        <div class="status-text" id="layoutDefaultStatus">Usando la disposición original por defecto.</div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:8px;">
+          <button class="btn btn-primary" id="saveDefaultLayoutBtn">Guardar disposición actual como predeterminada</button>
+          <button class="btn btn-danger" id="resetSizesBtn">Restablecer tamaños y posiciones</button>
+        </div>
       </div>
 
       <div class="btn-row">
@@ -819,6 +824,9 @@
       bgUrl: DEFAULT_BG,
       widgetSizes: {},
       widgetPositions: {},
+      defaultWidgetSizes: null,
+      defaultWidgetPositions: null,
+      defaultLayoutSavedAt: null,
       events: [
         { id: 'ev1', date: '2026-12-26', time: '', title: '¡Feliz cumpleaños!', source: 'local' },
         { id: 'ev2', date: '2026-12-03', time: '', title: 'DW2A Práctica', source: 'local' },
@@ -1688,12 +1696,55 @@
         ? 'Actualmente usas una imagen subida desde tu equipo.'
         : 'Si subes un archivo, se optimiza automáticamente para sincronizarse en la nube.';
       document.getElementById('userSessionLabel').textContent = currentUserEmail || 'No validado';
+      updateLayoutDefaultStatus();
       openModal('settingsModal');
     };
     document.getElementById('ctxResetSizes').onclick = resetSizes;
     document.getElementById('ctxRenameWidget').onclick = () => { if (ctxTargetWidgetId) renameWidget(ctxTargetWidgetId); };
     document.getElementById('ctxDeleteWidget').onclick = () => { if (ctxTargetWidgetId) deleteWidget(ctxTargetWidgetId); };
-    function resetSizes() { state.widgetSizes = {}; state.widgetPositions = {}; saveState(); applyAllSizes(); applyAllPositions(); }
+    function resetSizes() {
+      if (state.defaultWidgetSizes && state.defaultWidgetPositions) {
+        state.widgetSizes = structuredClone(state.defaultWidgetSizes);
+        state.widgetPositions = structuredClone(state.defaultWidgetPositions);
+      } else {
+        state.widgetSizes = {};
+        state.widgetPositions = {};
+      }
+      saveState();
+      applyAllSizes();
+      applyAllPositions();
+    }
+
+    function saveCurrentLayoutAsDefault() {
+      if (isMobileView()) {
+        alert('Abre el escritorio en un ordenador (ancho > 768px) para guardar la disposición de escritorio.');
+        return;
+      }
+      const desktopRect = document.getElementById('desktop').getBoundingClientRect();
+      const sizes = {};
+      const positions = {};
+
+      document.querySelectorAll('.panel[data-widget-id]').forEach(panel => {
+        const id = panel.dataset.widgetId;
+        const rect = panel.getBoundingClientRect();
+        const x = Math.max(0, Math.round(rect.left - desktopRect.left));
+        const y = Math.max(0, Math.round(rect.top - desktopRect.top));
+        const z = parseInt(panel.style.zIndex || '10', 10) || 10;
+        sizes[id] = {
+          w: Math.round(rect.width),
+          h: Math.round(rect.height)
+        };
+        positions[id] = { x, y, z };
+      });
+
+      state.defaultWidgetSizes = sizes;
+      state.defaultWidgetPositions = positions;
+      state.defaultLayoutSavedAt = Date.now();
+      state.widgetSizes = structuredClone(sizes);
+      state.widgetPositions = structuredClone(positions);
+      saveState();
+      updateLayoutDefaultStatus();
+    }
 
     /* MODALS */
     function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -1725,12 +1776,27 @@
     document.getElementById('calNext').onclick = () => { viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1); renderCalendar(); };
 
     /* SETTINGS & GOOGLE CALENDAR */
+    function updateLayoutDefaultStatus() {
+      const el = document.getElementById('layoutDefaultStatus');
+      if (!el) return;
+      if (state.defaultWidgetSizes && state.defaultWidgetPositions) {
+        const count = Object.keys(state.defaultWidgetPositions).length;
+        const when = state.defaultLayoutSavedAt
+          ? ' (' + new Date(state.defaultLayoutSavedAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) + ')'
+          : '';
+        el.textContent = `Disposición predeterminada guardada (${count} tarjetas)${when}.`;
+      } else {
+        el.textContent = 'Usando la disposición original por defecto.';
+      }
+    }
+
     document.getElementById('openSettingsBtn').onclick = () => {
       document.getElementById('bgUrlInput').value = (state.bgUrl && !state.bgUrl.startsWith('data:')) ? state.bgUrl : '';
       document.getElementById('bgFileStatus').textContent = state.bgUrl?.startsWith('data:')
         ? 'Actualmente usas una imagen subida desde tu equipo.'
         : 'Si subes un archivo, se optimiza automáticamente para sincronizarse en la nube.';
       document.getElementById('userSessionLabel').textContent = currentUserEmail || 'No validado';
+      updateLayoutDefaultStatus();
       openModal('settingsModal');
     };
     document.getElementById('bgResetBtn').onclick = () => {
@@ -1801,6 +1867,7 @@
       if (bg) state.bgUrl = bg;
       saveState(); applyBackground(); closeModal('settingsModal');
     };
+    document.getElementById('saveDefaultLayoutBtn').onclick = saveCurrentLayoutAsDefault;
     document.getElementById('resetSizesBtn').onclick = resetSizes;
     document.getElementById('gcalSyncBtn').onclick = async () => {
       if (!gcalAccessToken) {
