@@ -113,6 +113,7 @@
     }
 
     .desktop {
+      position: relative;
       display: flex;
       align-items: flex-start;
       gap: 8px;
@@ -222,7 +223,7 @@
     .c-white { background: #e8e9eb; color: #1a1a1a; }
 
     /* Clock & Agenda */
-    #widget-clock { width: 170px; height: 92px; text-align: center; }
+    #widget-clock { width: 170px; height: 112px; text-align: center; }
     .clock-time { font-size: 28px; font-weight: 500; letter-spacing: 0.03em; line-height: 1.1; margin-top: 2px; }
     .clock-date { font-size: 11px; color: var(--muted); margin-top: 3px; text-transform: capitalize; }
     .clock-city { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 2px; }
@@ -318,6 +319,156 @@
     .btn-danger { background: #fbe3ea; color: var(--accent-dark); }
     .status-text { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
     .section-divider { border: none; border-top: 1px solid #d5e4eb; margin: 14px 0; }
+
+    /* Highlighted panel headers & drag handles */
+    .panel {
+      transition: box-shadow 0.15s;
+    }
+    .panel.dragging {
+      z-index: 500 !important;
+      box-shadow: 0 18px 42px rgba(10, 26, 38, 0.34);
+      opacity: 0.96;
+      user-select: none;
+    }
+    .panel.moved {
+      position: absolute !important;
+      margin: 0 !important;
+    }
+    .drag-handle {
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+    .panel-top-bar {
+      background: rgba(44, 100, 135, 0.16);
+      border-bottom: 1px solid rgba(44, 100, 135, 0.18);
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #1a3f57;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .panel-top-bar .drag-dots {
+      opacity: 0.45;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    /* Highlighted calendar weekdays header */
+    .cal-weekdays {
+      background: rgba(44, 100, 135, 0.18);
+      border-bottom: 1px solid rgba(44, 100, 135, 0.22);
+      color: #16364c;
+      padding: 6px 2px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .cal-weekdays > div {
+      font-weight: 700;
+    }
+
+    /* Highlighted card headers */
+    .widget-header {
+      background: rgba(44, 100, 135, 0.16);
+      border-bottom: 1px solid rgba(44, 100, 135, 0.18);
+      padding: 8px 12px;
+      margin-bottom: 4px;
+      color: #16364c;
+      font-weight: 600;
+    }
+    .agenda-head {
+      background: rgba(44, 100, 135, 0.16);
+      border-bottom: 1px solid rgba(44, 100, 135, 0.18);
+      padding: 8px 10px;
+      margin: -10px -12px 10px -12px;
+    }
+
+    /* Upcoming events panel */
+    #widget-upcoming {
+      width: 215px;
+      height: 360px;
+    }
+    .upcoming-group-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #2c6487;
+      background: rgba(44, 100, 135, 0.09);
+      padding: 3px 6px;
+      border-radius: 3px;
+      margin: 8px 0 4px;
+    }
+    .upcoming-group-title:first-child {
+      margin-top: 0;
+    }
+    .upcoming-item {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      padding: 5px 4px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      font-size: 11.5px;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background 0.12s;
+    }
+    .upcoming-item:hover {
+      background: rgba(255,255,255,0.6);
+    }
+    .upcoming-item-time {
+      font-size: 9.5px;
+      color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    /* Bottom-right toolbar (Sync + Logout + Settings) */
+    .bottom-toolbar {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 90;
+    }
+    .bottom-toolbar .sync-badge {
+      position: static;
+      padding: 6px 12px;
+    }
+    .bottom-toolbar .fab-settings {
+      position: static;
+    }
+    .logout-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(251, 227, 234, 0.94);
+      border: 1px solid rgba(216, 67, 116, 0.35);
+      box-shadow: var(--shadow);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .logout-pill:hover {
+      background: #f9d1de;
+      transform: translateY(-1px);
+    }
+
   </style>
 </head>
 <body>
@@ -347,7 +498,8 @@
   <div class="desktop locked" id="desktop">
     <div class="col-left">
       <div class="panel" id="widget-calendar" data-widget-id="calendar">
-        <div class="cal-layout">
+        <div class="panel-top-bar drag-handle"><span>Calendario</span><span class="drag-dots">⋮⋮</span></div>
+        <div class="cal-layout" style="flex:1;min-height:0;">
           <div class="cal-main">
             <div class="cal-weekdays">
               <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
@@ -369,6 +521,7 @@
       </div>
 
       <div class="panel" id="widget-schedule" data-widget-id="schedule">
+        <div class="panel-top-bar drag-handle"><span>Horario</span><span class="drag-dots">⋮⋮</span></div>
         <div class="panel-body" style="padding:0;">
           <table class="sched-table" id="schedTable"></table>
         </div>
@@ -378,7 +531,8 @@
 
     <div class="col-mid">
       <div class="panel" id="widget-clock" data-widget-id="clock">
-        <div class="panel-body">
+        <div class="panel-top-bar drag-handle"><span>Reloj</span><span class="drag-dots">⋮⋮</span></div>
+        <div class="panel-body" style="padding-top:6px;">
           <div class="clock-time" id="clockTime">--:--</div>
           <div class="clock-date" id="clockDate">--</div>
           <div class="clock-city">Madrid</div>
@@ -388,7 +542,7 @@
 
       <div class="panel" id="widget-agenda" data-widget-id="agenda">
         <div class="panel-body">
-          <div class="agenda-head">
+          <div class="agenda-head drag-handle">
             <div class="agenda-title-wrap">
               <div class="agenda-badge"><span id="agendaBadgeLabel">Hoy</span><span id="agendaBadgeDay">27</span></div>
               <div>
@@ -402,19 +556,25 @@
         </div>
         <div class="resize-r"></div><div class="resize-b"></div><div class="resize-br"></div>
       </div>
+      <div class="panel" id="widget-upcoming" data-widget-id="upcoming">
+        <div class="panel-top-bar drag-handle"><span>Próximos eventos</span><span class="drag-dots">⋮⋮</span></div>
+        <div class="panel-body" id="upcomingList"></div>
+        <div class="resize-r"></div><div class="resize-b"></div><div class="resize-br"></div>
+      </div>
     </div>
 
     <div class="widget-row" id="widgetRow"></div>
   </div>
 
-  <!-- Firebase Sync Indicator -->
-  <div class="sync-badge" id="syncBadge" title="Estado de sincronización con Firebase">
-    <span class="sync-dot"></span>
-    <span id="syncText">Esperando acceso...</span>
+  <!-- Bottom-right toolbar: Sincronización + Cerrar sesión + Ajustes -->
+  <div class="bottom-toolbar">
+    <div class="sync-badge" id="syncBadge" title="Estado de sincronización con Firebase">
+      <span class="sync-dot"></span>
+      <span id="syncText">Esperando acceso...</span>
+    </div>
+    <button class="logout-pill" id="quickLogoutBtn" title="Cerrar sesión de Google">&#x23FB; Cerrar sesión</button>
+    <button class="fab-settings" id="openSettingsBtn" title="Ajustes y Google Calendar">&#9881;</button>
   </div>
-
-  <!-- Settings FAB -->
-  <button class="fab-settings" id="openSettingsBtn" title="Ajustes y Google Calendar">&#9881;</button>
 
   <!-- Context Menu -->
   <div class="ctx-menu" id="ctxMenu">
@@ -423,7 +583,7 @@
     <button class="ctx-item" id="ctxAddLinks">&#128279; + Nuevo cuadro de enlaces</button>
     <div class="ctx-sep"></div>
     <button class="ctx-item" id="ctxChangeBg">&#127912; Cambiar fondo</button>
-    <button class="ctx-item" id="ctxResetSizes">&#8634; Restablecer tamaños</button>
+    <button class="ctx-item" id="ctxResetSizes">&#8634; Restablecer tamaños y posiciones</button>
     <div id="ctxCustomActions" style="display:none;">
       <div class="ctx-sep"></div>
       <button class="ctx-item" id="ctxRenameWidget">&#9998; Renombrar cuadro</button>
@@ -526,7 +686,7 @@
           <button class="btn btn-soft" id="importJsonBtn">Importar .json</button>
           <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
         </div>
-        <button class="btn btn-danger" id="resetSizesBtn">Restablecer tamaños</button>
+        <button class="btn btn-danger" id="resetSizesBtn">Restablecer tamaños y posiciones</button>
       </div>
 
       <div class="btn-row">
@@ -558,6 +718,7 @@
     const DEFAULT_STATE = {
       bgUrl: DEFAULT_BG,
       widgetSizes: {},
+      widgetPositions: {},
       events: [
         { id: 'ev1', date: '2026-12-26', time: '', title: '¡Feliz cumpleaños!', source: 'local' },
         { id: 'ev2', date: '2026-12-03', time: '', title: 'DW2A Práctica', source: 'local' },
@@ -742,6 +903,7 @@
           applyBackground();
           renderCalendar();
           renderAgenda();
+      renderUpcoming();
           renderSchedule();
           if (!isTypingNote) renderWidgets();
           setSyncStatus('ok', 'Sincronizado');
@@ -804,11 +966,13 @@
     }
 
     document.getElementById('authLoginBtn').onclick = signInWithGoogle;
-    document.getElementById('logoutBtn').onclick = async () => {
+    async function performLogout() {
       gcalAccessToken = null;
       closeModal('settingsModal');
       if (auth) await auth.signOut();
-    };
+    }
+    document.getElementById('logoutBtn').onclick = performLogout;
+    document.getElementById('quickLogoutBtn').onclick = performLogout;
 
     function loadState() {
       try {
@@ -917,6 +1081,7 @@
           selectedDateStr = iso;
           renderCalendar();
           renderAgenda();
+      renderUpcoming();
         });
         grid.appendChild(cell);
       }
@@ -963,10 +1128,62 @@
             saveState();
             renderCalendar();
             renderAgenda();
+      renderUpcoming();
           };
           row.appendChild(del);
         }
         list.appendChild(row);
+      });
+    }
+
+
+    /* UPCOMING EVENTS */
+    function renderUpcoming() {
+      const container = document.getElementById('upcomingList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const todayStr = formatISO(new Date());
+      const upcoming = state.events
+        .filter(e => e.date >= todayStr)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''));
+
+      if (!upcoming.length) {
+        container.innerHTML = '<div style="font-size:11.5px;color:var(--muted);padding:6px 2px;">No hay eventos venideros.</div>';
+        return;
+      }
+
+      const groups = new Map();
+      upcoming.forEach(ev => {
+        if (!groups.has(ev.date)) groups.set(ev.date, []);
+        groups.get(ev.date).push(ev);
+      });
+
+      groups.forEach((evs, dateStr) => {
+        const d = new Date(dateStr + 'T12:00:00');
+        const label = dateStr === todayStr
+          ? 'Hoy · ' + d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+          : d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined });
+
+        const head = document.createElement('div');
+        head.className = 'upcoming-group-title';
+        head.textContent = label;
+        container.appendChild(head);
+
+        evs.forEach(ev => {
+          const item = document.createElement('div');
+          item.className = 'upcoming-item';
+          item.title = 'Clic para ir a este día en el calendario';
+          item.innerHTML = `<div class="upcoming-item-time">${ev.time || 'Día'}</div><div style="flex:1;">${escapeHtml(ev.title)}</div>`;
+          item.addEventListener('click', () => {
+            selectedDateStr = dateStr;
+            viewDate = new Date(d.getFullYear(), d.getMonth(), 1);
+            renderCalendar();
+            renderAgenda();
+      renderUpcoming();
+          });
+          container.appendChild(item);
+        });
       });
     }
 
@@ -1013,7 +1230,7 @@
         panel.id = `widget-${w.id}`;
 
         const header = document.createElement('div');
-        header.className = 'widget-header';
+        header.className = 'widget-header drag-handle';
         const titleEl = document.createElement('span');
         titleEl.className = 'widget-title';
         titleEl.textContent = w.title;
@@ -1131,7 +1348,9 @@
       });
 
       applyAllSizes();
+      applyAllPositions();
       bindResizers();
+      bindDraggers();
     }
 
     function createTaskEl(widget, item) {
@@ -1185,6 +1404,89 @@
     }
 
     /* RESIZING */
+
+    let topZ = 30;
+    function applyAllPositions() {
+      if (!state.widgetPositions) state.widgetPositions = {};
+      document.querySelectorAll('.panel[data-widget-id]').forEach(panel => {
+        const id = panel.dataset.widgetId;
+        const pos = state.widgetPositions[id];
+        if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
+          panel.classList.add('moved');
+          panel.style.left = Math.max(0, pos.x) + 'px';
+          panel.style.top = Math.max(0, pos.y) + 'px';
+          panel.style.zIndex = pos.z || 10;
+          if ((pos.z || 10) > topZ) topZ = pos.z;
+        } else {
+          panel.classList.remove('moved');
+          panel.style.left = '';
+          panel.style.top = '';
+          panel.style.zIndex = '';
+        }
+      });
+    }
+
+    function bindDraggers() {
+      document.querySelectorAll('.panel[data-widget-id]').forEach(panel => {
+        if (panel.dataset.dragBound) return;
+        panel.dataset.dragBound = '1';
+        const handle = panel.querySelector('.drag-handle');
+        if (!handle) return;
+
+        handle.addEventListener('pointerdown', e => {
+          // Do not start dragging when clicking interactive controls inside the header
+          if (e.target.closest('button, input, textarea, select, a')) return;
+          if (e.button !== 0) return;
+          e.preventDefault();
+
+          const id = panel.dataset.widgetId;
+          const desktopRect = document.getElementById('desktop').getBoundingClientRect();
+          const rect = panel.getBoundingClientRect();
+
+          // Convert to absolute position seamlessly keeping exact visual spot
+          const startLeft = rect.left - desktopRect.left;
+          const startTop = rect.top - desktopRect.top;
+          const startWidth = rect.width;
+          const startHeight = rect.height;
+
+          const startX = e.clientX;
+          const startY = e.clientY;
+          let moved = false;
+
+          topZ += 1;
+          panel.style.zIndex = topZ;
+
+          const onMove = ev => {
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            if (!moved && Math.hypot(dx, dy) < 4) return;
+            if (!moved) {
+              moved = true;
+              panel.classList.add('moved', 'dragging');
+              if (!panel.style.width) panel.style.width = Math.round(startWidth) + 'px';
+              if (!panel.style.height) panel.style.height = Math.round(startHeight) + 'px';
+            }
+            const nx = Math.max(0, Math.round(startLeft + dx));
+            const ny = Math.max(0, Math.round(startTop + dy));
+            panel.style.left = nx + 'px';
+            panel.style.top = ny + 'px';
+            if (!state.widgetPositions) state.widgetPositions = {};
+            state.widgetPositions[id] = { x: nx, y: ny, z: topZ };
+          };
+
+          const onUp = () => {
+            panel.classList.remove('dragging');
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            if (moved) saveState();
+          };
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+      });
+    }
+
     function applyAllSizes() {
       document.querySelectorAll('.panel[data-widget-id]').forEach(panel => {
         const size = state.widgetSizes[panel.dataset.widgetId];
@@ -1266,7 +1568,7 @@
     document.getElementById('ctxResetSizes').onclick = resetSizes;
     document.getElementById('ctxRenameWidget').onclick = () => { if (ctxTargetWidgetId) renameWidget(ctxTargetWidgetId); };
     document.getElementById('ctxDeleteWidget').onclick = () => { if (ctxTargetWidgetId) deleteWidget(ctxTargetWidgetId); };
-    function resetSizes() { state.widgetSizes = {}; saveState(); applyAllSizes(); }
+    function resetSizes() { state.widgetSizes = {}; state.widgetPositions = {}; saveState(); applyAllSizes(); applyAllPositions(); }
 
     /* MODALS */
     function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -1287,6 +1589,7 @@
       if (!title || !date) return;
       state.events.push({ id: 'ev' + Date.now(), title, date, time, source: 'local' });
       saveState(); closeModal('eventModal'); renderCalendar(); renderAgenda();
+      renderUpcoming();
     };
     document.getElementById('saveSchedBtn').onclick = () => {
       if (!editingSchedKey) return;
@@ -1344,6 +1647,7 @@
         }).filter(e => e.date);
         state.events = [...localOnly, ...gcalEvents];
         saveState(); renderCalendar(); renderAgenda();
+      renderUpcoming();
         document.getElementById('gcalStatus').textContent = `Sincronizado (${gcalEvents.length} eventos de Google Calendar).`;
       } catch (err) {
         document.getElementById('gcalStatus').textContent = 'Error al sincronizar: ' + err.message;
@@ -1364,6 +1668,7 @@
         }
       });
       saveState(); renderCalendar(); renderAgenda();
+      renderUpcoming();
       document.getElementById('gcalStatus').textContent = `Importados ${count} eventos desde .ics`;
     });
 
@@ -1379,7 +1684,8 @@
       if (!file) return;
       try {
         state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(await file.text()) };
-        saveState(); applyBackground(); renderCalendar(); renderAgenda(); renderSchedule(); renderWidgets();
+        saveState(); applyBackground(); renderCalendar(); renderAgenda();
+      renderUpcoming(); renderSchedule(); renderWidgets();
         alert('Copia de seguridad restaurada.');
       } catch {
         alert('Archivo .json no válido.');
@@ -1396,6 +1702,7 @@
     setInterval(updateClock, 15000);
     renderCalendar();
     renderAgenda();
+      renderUpcoming();
     renderSchedule();
     renderWidgets();
     initFirebase();
