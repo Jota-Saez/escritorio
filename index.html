@@ -390,7 +390,7 @@
         <div class="panel-body">
           <div class="agenda-head">
             <div class="agenda-title-wrap">
-              <div class="agenda-badge"><span>Hoy</span><span id="agendaBadgeDay">27</span></div>
+              <div class="agenda-badge"><span id="agendaBadgeLabel">Hoy</span><span id="agendaBadgeDay">27</span></div>
               <div>
                 <div style="font-size:14px;font-weight:600;">Agenda</div>
                 <div id="agendaDateSub" style="font-size:10.5px;color:var(--muted);">Dom, 27 dic</div>
@@ -926,12 +926,24 @@
     /* AGENDA */
     function renderAgenda() {
       const selDate = new Date(selectedDateStr + 'T12:00:00');
+      const todayStr = formatISO(new Date());
+      const badgeLabel = document.getElementById('agendaBadgeLabel');
+      if (badgeLabel) {
+        if (selectedDateStr === todayStr) {
+          badgeLabel.textContent = 'Hoy';
+        } else {
+          const shortMonth = selDate.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
+          badgeLabel.textContent = shortMonth.charAt(0).toUpperCase() + shortMonth.slice(1);
+        }
+      }
       document.getElementById('agendaBadgeDay').textContent = selDate.getDate();
       document.getElementById('agendaDateSub').textContent = selDate.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
 
       const list = document.getElementById('agendaList');
       list.innerHTML = '';
-      const evs = state.events.filter(e => e.date === selectedDateStr);
+      const evs = state.events
+        .filter(e => e.date === selectedDateStr)
+        .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
       if (!evs.length) {
         list.innerHTML = '<div style="font-size:11.5px;color:var(--muted);padding:10px 0;">Nada programado para este día.</div>';
         return;
