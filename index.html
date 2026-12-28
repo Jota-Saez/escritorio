@@ -855,7 +855,8 @@
     let docRef = null;
     let unsubscribeSnapshot = null;
     let saveTimer = null;
-    let lastLocalSaveTs = 0;
+    let cloudLoaded = false;
+    let lastPushedPayload = null;
 
     function setSyncStatus(mode, text) {
       const badge = document.getElementById('syncBadge');
@@ -921,23 +922,31 @@
         unsubscribeSnapshot();
         unsubscribeSnapshot = null;
       }
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      cloudLoaded = false;
+      lastPushedPayload = null;
       docRef = null;
     }
 
     function startFirestoreSync() {
       if (!db || unsubscribeSnapshot) return;
+      cloudLoaded = false;
       docRef = db.collection('escritorio').doc('estado_principal');
       setSyncStatus('saving', 'Conectando...');
 
       unsubscribeSnapshot = docRef.onSnapshot(snap => {
         if (!snap.exists) {
+          if (snap.metadata && snap.metadata.fromCache) return;
+          cloudLoaded = true;
           setSyncStatus('saving', 'Inicializando nube...');
           pushToFirestore();
           return;
         }
         const remote = snap.data();
         if (!remote || !remote.payload) return;
-        if (remote.updatedAt && remote.updatedAt <= lastLocalSaveTs) {
+        cloudLoaded = true;
+        if (lastPushedPayload && remote.payload === lastPushedPayload) {
           setSyncStatus('ok', 'Sincronizado');
           return;
         }
@@ -945,12 +954,13 @@
           const parsed = JSON.parse(remote.payload);
           const activeTag = document.activeElement?.tagName;
           const isTypingNote = activeTag === 'TEXTAREA' && document.activeElement.classList.contains('note-area');
+          lastPushedPayload = remote.payload;
           state = { ...structuredClone(DEFAULT_STATE), ...parsed };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           applyBackground();
           renderCalendar();
           renderAgenda();
-      renderUpcoming();
+          renderUpcoming();
           renderSchedule();
           if (!isTypingNote) renderWidgets();
           setSyncStatus('ok', 'Sincronizado');
@@ -963,13 +973,13 @@
     }
 
     function pushToFirestore() {
-      if (!docRef || !auth?.currentUser) return;
-      const now = Date.now();
-      lastLocalSaveTs = now;
+      if (!docRef || !auth?.currentUser || !cloudLoaded) return;
+      const payload = JSON.stringify(state);
+      lastPushedPayload = payload;
       setSyncStatus('saving', 'Guardando en la nube...');
       docRef.set({
-        payload: JSON.stringify(state),
-        updatedAt: now
+        payload,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }).then(() => {
         setSyncStatus('ok', 'Sincronizado');
       }).catch(err => {
@@ -1033,9 +1043,8 @@
     }
 
     function saveState() {
-      lastLocalSaveTs = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (docRef && auth?.currentUser) {
+      if (docRef && auth?.currentUser && cloudLoaded) {
         clearTimeout(saveTimer);
         saveTimer = setTimeout(pushToFirestore, 450);
       }
