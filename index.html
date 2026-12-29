@@ -858,6 +858,12 @@
     let cloudLoaded = false;
     let lastPushedPayload = null;
 
+    // Cierre de sesión automático por inactividad (30 minutos)
+    const INACTIVITY_LIMIT_MS = 30 * 60 * 1000;
+    let inactivityCheckInterval = null;
+    let lastActivityTs = Date.now();
+    let inactivityBound = false;
+
     function setSyncStatus(mode, text) {
       const badge = document.getElementById('syncBadge');
       const syncText = document.getElementById('syncText');
@@ -881,6 +887,10 @@
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       auth = firebase.auth();
       db = firebase.firestore();
+      // Persistencia SESSION: la sesión se cierra al cerrar la pestaña o el navegador (ideal para equipos compartidos)
+      auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(err => {
+        console.warn('No se pudo establecer persistencia SESSION:', err);
+      });
 
       auth.onAuthStateChanged(user => {
         if (user && user.email) {
@@ -908,12 +918,14 @@
       document.getElementById('desktop').classList.remove('locked');
       document.getElementById('userSessionLabel').textContent = currentUserEmail || ALLOWED_EMAIL;
       document.getElementById('authStatus').textContent = '';
+      startInactivityMonitor();
     }
 
     function lockDesktop() {
       document.getElementById('authGate').classList.remove('hidden');
       document.getElementById('desktop').classList.add('locked');
       document.getElementById('userSessionLabel').textContent = 'No validado';
+      stopInactivityMonitor();
       setSyncStatus('error', 'Esperando acceso...');
     }
 
@@ -1023,13 +1035,52 @@
     }
 
     document.getElementById('authLoginBtn').onclick = signInWithGoogle;
-    async function performLogout() {
+    function recordUserActivity() {
+      lastActivityTs = Date.now();
+    }
+
+    function checkInactivity() {
+      if (!auth?.currentUser) return;
+      if (Date.now() - lastActivityTs >= INACTIVITY_LIMIT_MS) {
+        performLogout(true);
+      }
+    }
+
+    function startInactivityMonitor() {
+      lastActivityTs = Date.now();
+      if (!inactivityBound) {
+        ['pointerdown', 'keydown', 'mousemove', 'touchstart', 'scroll', 'wheel', 'click'].forEach(evt => {
+          document.addEventListener(evt, recordUserActivity, { passive: true });
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) checkInactivity();
+        });
+        inactivityBound = true;
+      }
+      if (!inactivityCheckInterval) {
+        inactivityCheckInterval = setInterval(checkInactivity, 30000);
+      }
+    }
+
+    function stopInactivityMonitor() {
+      if (inactivityCheckInterval) {
+        clearInterval(inactivityCheckInterval);
+        inactivityCheckInterval = null;
+      }
+    }
+
+    async function performLogout(dueToInactivity = false) {
+      stopInactivityMonitor();
       gcalAccessToken = null;
       closeModal('settingsModal');
       if (auth) await auth.signOut();
+      if (dueToInactivity) {
+        document.getElementById('authStatus').textContent =
+          'Sesión cerrada automáticamente tras 30 minutos de inactividad.';
+      }
     }
-    document.getElementById('logoutBtn').onclick = performLogout;
-    document.getElementById('quickLogoutBtn').onclick = performLogout;
+    document.getElementById('logoutBtn').onclick = () => performLogout(false);
+    document.getElementById('quickLogoutBtn').onclick = () => performLogout(false);
 
     function loadState() {
       try {
