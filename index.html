@@ -20,6 +20,7 @@
       --accent-dark: #b6325d;
       --shadow: 0 8px 24px rgba(14, 34, 48, 0.18);
       --radius: 6px;
+      --card-font-size: 12px;
     }
 
     * { box-sizing: border-box; }
@@ -151,6 +152,7 @@
       flex-direction: column;
       min-width: 140px;
       min-height: 90px;
+      color: var(--text);
     }
 
     .panel-body { flex: 1; overflow: auto; padding: 10px 12px; min-height: 0; }
@@ -233,7 +235,7 @@
     .agenda-title-wrap { display: flex; align-items: center; gap: 8px; }
     .agenda-badge { width: 28px; height: 28px; border: 2px solid #1e2932; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; background: #fff; line-height: 1; }
     .agenda-add { width: 20px; height: 20px; border: none; background: #1c2833; color: #fff; border-radius: 3px; cursor: pointer; font-weight: 700; line-height: 1; }
-    .agenda-item { display: flex; gap: 6px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 11.5px; }
+    .agenda-item { display: flex; gap: 6px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: var(--card-font-size); }
     .agenda-item-time { font-size: 9.5px; color: var(--accent); font-weight: 700; white-space: nowrap; }
 
     /* Task / Note / Link Widgets */
@@ -243,8 +245,8 @@
     .widget-title { cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .widget-actions { display: flex; align-items: center; gap: 2px; }
     .task-input-row { display: flex; gap: 4px; margin-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.12); padding-bottom: 4px; }
-    .task-input-row input { flex: 1; border: none; background: transparent; outline: none; font-size: 12px; color: var(--text); min-width: 0; }
-    .task-item { display: flex; align-items: flex-start; gap: 6px; padding: 5px 2px; font-size: 12px; border-radius: 3px; cursor: grab; }
+    .task-input-row input { flex: 1; border: none; background: transparent; outline: none; font-size: var(--card-font-size); color: var(--text); min-width: 0; }
+    .task-item { display: flex; align-items: flex-start; gap: 6px; padding: 5px 2px; font-size: var(--card-font-size); border-radius: 3px; cursor: grab; }
     .task-item:hover { background: rgba(255,255,255,0.45); }
     .task-item input[type="checkbox"] { margin-top: 2px; accent-color: #3f6a82; cursor: pointer; }
     .task-text { flex: 1; word-break: break-word; line-height: 1.3; }
@@ -253,8 +255,8 @@
     .task-item:hover .task-del { opacity: 1; }
     .task-del:hover { color: var(--accent); }
     .done-header { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 10px 0 4px; padding-top: 6px; border-top: 1px solid rgba(0,0,0,0.08); }
-    .note-area { width: 100%; height: 100%; min-height: 120px; border: none; background: transparent; resize: none; outline: none; font-family: inherit; font-size: 12.5px; line-height: 1.45; color: var(--text); }
-    .link-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 6px; margin-bottom: 4px; border-radius: 4px; background: rgba(255,255,255,0.55); font-size: 12px; }
+    .note-area { width: 100%; height: 100%; min-height: 120px; border: none; background: transparent; resize: none; outline: none; font-family: inherit; font-size: var(--card-font-size); line-height: 1.45; color: var(--text); }
+    .link-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 6px; margin-bottom: 4px; border-radius: 4px; background: rgba(255,255,255,0.55); font-size: var(--card-font-size); }
     .link-item a { color: #1f5478; text-decoration: none; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .link-item a:hover { text-decoration: underline; }
 
@@ -416,7 +418,7 @@
       align-items: flex-start;
       padding: 5px 4px;
       border-bottom: 1px solid rgba(0,0,0,0.06);
-      font-size: 11.5px;
+      font-size: var(--card-font-size);
       cursor: pointer;
       border-radius: 3px;
       transition: background 0.12s;
@@ -786,6 +788,39 @@
       <hr class="section-divider" />
 
       <div class="form-group">
+        <label>Apariencia de las tarjetas</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+          <div>
+            <label for="cardBgColorInput" style="font-size:11px;font-weight:500;">Color de fondo</label>
+            <input type="color" id="cardBgColorInput" value="#ebf6fa" style="height:34px;padding:2px;cursor:pointer;" />
+          </div>
+          <div>
+            <label for="cardTextColorInput" style="font-size:11px;font-weight:500;">Color de letra</label>
+            <input type="color" id="cardTextColorInput" value="#1c2833" style="height:34px;padding:2px;cursor:pointer;" />
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <label for="cardBgOpacityInput" style="font-size:11px;font-weight:500;display:flex;justify-content:space-between;">
+            <span>Opacidad del fondo</span>
+            <span id="cardBgOpacityLabel">86%</span>
+          </label>
+          <input type="range" id="cardBgOpacityInput" min="20" max="100" step="1" value="86" style="padding:0;accent-color:#2c6487;" />
+        </div>
+        <div style="margin-top:6px;">
+          <label for="cardFontSizeInput" style="font-size:11px;font-weight:500;display:flex;justify-content:space-between;">
+            <span>Tamaño de letra</span>
+            <span id="cardFontSizeLabel">12 px</span>
+          </label>
+          <input type="range" id="cardFontSizeInput" min="10" max="20" step="1" value="12" style="padding:0;accent-color:#2c6487;" />
+        </div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:8px;">
+          <button type="button" class="btn btn-soft" id="resetCardStyleBtn">Restablecer estilo</button>
+        </div>
+      </div>
+
+      <hr class="section-divider" />
+
+      <div class="form-group">
         <label>Disposición de escritorio</label>
         <div class="status-text" id="layoutDefaultStatus">Usando la disposición original por defecto.</div>
         <div class="btn-row" style="justify-content:flex-start;margin-top:8px;">
@@ -820,8 +855,16 @@
     const MONTHS_ES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
     const DEFAULT_BG = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80';
 
+    const DEFAULT_CARD_STYLE = {
+      bgColor: '#ebf6fa',
+      bgOpacity: 86,
+      textColor: '#1c2833',
+      fontSize: 12
+    };
+
     const DEFAULT_STATE = {
       bgUrl: DEFAULT_BG,
+      cardStyle: { ...DEFAULT_CARD_STYLE },
       widgetSizes: {},
       widgetPositions: {},
       defaultWidgetSizes: null,
@@ -970,6 +1013,7 @@
           state = { ...structuredClone(DEFAULT_STATE), ...parsed };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           applyBackground();
+          applyCardStyle();
           renderCalendar();
           renderAgenda();
           renderUpcoming();
@@ -1104,6 +1148,43 @@
     function applyBackground() {
       const url = state.bgUrl || DEFAULT_BG;
       document.body.style.backgroundImage = `linear-gradient(rgba(10, 26, 36, 0.08), rgba(10, 26, 36, 0.18)), url('${url}')`;
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = String(hex || '#ebf6fa').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      if (Number.isNaN(num)) return `rgba(235, 246, 250, ${alpha})`;
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyCardStyle(styleOverride) {
+      const cs = { ...DEFAULT_CARD_STYLE, ...(state.cardStyle || {}), ...(styleOverride || {}) };
+      const opacity = Math.min(100, Math.max(20, Number(cs.bgOpacity) || 86)) / 100;
+      const fontSize = Math.min(20, Math.max(10, Number(cs.fontSize) || 12));
+      const root = document.documentElement.style;
+      root.setProperty('--panel-bg', hexToRgba(cs.bgColor, opacity.toFixed(2)));
+      root.setProperty('--text', cs.textColor || DEFAULT_CARD_STYLE.textColor);
+      root.setProperty('--card-font-size', fontSize + 'px');
+    }
+
+    function syncCardStyleInputs() {
+      const cs = { ...DEFAULT_CARD_STYLE, ...(state.cardStyle || {}) };
+      const bgEl = document.getElementById('cardBgColorInput');
+      const opEl = document.getElementById('cardBgOpacityInput');
+      const opLbl = document.getElementById('cardBgOpacityLabel');
+      const txEl = document.getElementById('cardTextColorInput');
+      const fsEl = document.getElementById('cardFontSizeInput');
+      const fsLbl = document.getElementById('cardFontSizeLabel');
+      if (bgEl) bgEl.value = cs.bgColor;
+      if (opEl) opEl.value = cs.bgOpacity;
+      if (opLbl) opLbl.textContent = cs.bgOpacity + '%';
+      if (txEl) txEl.value = cs.textColor;
+      if (fsEl) fsEl.value = cs.fontSize;
+      if (fsLbl) fsLbl.textContent = cs.fontSize + ' px';
     }
 
     function formatISO(d) {
@@ -1695,6 +1776,7 @@
         ? 'Actualmente usas una imagen subida desde tu equipo.'
         : 'Si subes un archivo, se optimiza automáticamente para sincronizarse en la nube.';
       document.getElementById('userSessionLabel').textContent = currentUserEmail || 'No validado';
+      syncCardStyleInputs();
       updateLayoutDefaultStatus();
       openModal('settingsModal');
     };
@@ -1795,6 +1877,7 @@
         ? 'Actualmente usas una imagen subida desde tu equipo.'
         : 'Si subes un archivo, se optimiza automáticamente para sincronizarse en la nube.';
       document.getElementById('userSessionLabel').textContent = currentUserEmail || 'No validado';
+      syncCardStyleInputs();
       updateLayoutDefaultStatus();
       openModal('settingsModal');
     };
@@ -1861,10 +1944,43 @@
       reader.readAsDataURL(file);
     });
 
+    function readCardStyleFromInputs() {
+      return {
+        bgColor: document.getElementById('cardBgColorInput').value || DEFAULT_CARD_STYLE.bgColor,
+        bgOpacity: Number(document.getElementById('cardBgOpacityInput').value) || DEFAULT_CARD_STYLE.bgOpacity,
+        textColor: document.getElementById('cardTextColorInput').value || DEFAULT_CARD_STYLE.textColor,
+        fontSize: Number(document.getElementById('cardFontSizeInput').value) || DEFAULT_CARD_STYLE.fontSize
+      };
+    }
+
+    ['cardBgColorInput', 'cardBgOpacityInput', 'cardTextColorInput', 'cardFontSizeInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const nextStyle = readCardStyleFromInputs();
+        document.getElementById('cardBgOpacityLabel').textContent = nextStyle.bgOpacity + '%';
+        document.getElementById('cardFontSizeLabel').textContent = nextStyle.fontSize + ' px';
+        applyCardStyle(nextStyle);
+      });
+      el.addEventListener('change', () => {
+        state.cardStyle = readCardStyleFromInputs();
+        applyCardStyle();
+        saveState();
+      });
+    });
+
+    document.getElementById('resetCardStyleBtn').onclick = () => {
+      state.cardStyle = { ...DEFAULT_CARD_STYLE };
+      syncCardStyleInputs();
+      applyCardStyle();
+      saveState();
+    };
+
     document.getElementById('saveSettingsBtn').onclick = () => {
       const bg = document.getElementById('bgUrlInput').value.trim();
       if (bg) state.bgUrl = bg;
-      saveState(); applyBackground(); closeModal('settingsModal');
+      state.cardStyle = readCardStyleFromInputs();
+      saveState(); applyBackground(); applyCardStyle(); closeModal('settingsModal');
     };
     document.getElementById('saveDefaultLayoutBtn').onclick = saveCurrentLayoutAsDefault;
     document.getElementById('resetSizesBtn').onclick = resetSizes;
@@ -1917,6 +2033,7 @@
 
     /* INIT */
     applyBackground();
+    applyCardStyle();
     updateClock();
     setInterval(updateClock, 15000);
     renderCalendar();
